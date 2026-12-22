@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Progress</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --text:#1a1c1e; --sub:#6b7280; --accent:#2563eb;
+  --accent2:#16a34a; --border:#e5e7eb; --danger:#dc2626;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101214; --card:#1b1e21; --text:#f1f2f4; --sub:#9aa1a9; --accent:#5b8def;
+    --accent2:#4ade80; --border:#2b2f33; --danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101214; --card:#1b1e21; --text:#f1f2f4; --sub:#9aa1a9; --accent:#5b8def;
+  --accent2:#4ade80; --border:#2b2f33; --danger:#f87171;
+}
+*{box-sizing:border-box;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+html,body{height:100%;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px calc(84px + env(safe-area-inset-bottom,0px));}
+h1{font-size:20px;margin:4px 0 16px;}
+h2{font-size:15px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+select,input,textarea,button{font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;}
+textarea{width:100%;min-height:90px;resize:vertical;}
+button{background:var(--accent);color:#fff;border:none;font-weight:600;cursor:pointer;}
+button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+button.danger{background:transparent;color:var(--danger);border:1px solid var(--danger);padding:5px 9px;font-size:13px;}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px;}
+label{font-size:12px;color:var(--sub);}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--border);color:var(--text);}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);}
+th{color:var(--sub);font-weight:600;font-size:12px;text-transform:uppercase;}
+.best-card{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--border);}
+.best-card:last-child{border-bottom:none;}
+.cat-header{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;padding:14px 4px 4px;}
+.cat-header:first-child{padding-top:2px;}
+.best-name{font-weight:600;}
+.best-sub{color:var(--sub);font-size:13px;}
+.best-num{font-size:20px;font-weight:700;color:var(--accent2);}
+.overflow{overflow-x:auto;}
+.empty{color:var(--sub);text-align:center;padding:30px 10px;font-size:14px;}
+nav{
+  position:fixed;left:0;right:0;bottom:0;background:var(--card);
+  border-top:1px solid var(--border);display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+nav button.tab{flex:1;background:none;border:none;color:var(--sub);font-weight:600;font-size:12px;padding:10px 4px 8px;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:2px;}
+nav button.tab.active{color:var(--accent);}
+.tabicon{font-size:18px;}
+.tabsec{display:none;}
+.tabsec.active{display:block;}
+.log-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.log-item:last-child{border-bottom:none;}
+.log-meta{color:var(--sub);font-size:12px;}
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 10px;text-align:center;}
+.hero-total{margin-bottom:8px;}
+.hero-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub);}
+.hero-num{font-size:26px;font-weight:800;margin:4px 0 2px;}
+.hero-unit{font-size:12px;font-weight:600;color:var(--sub);}
+.hero-sub{font-size:11px;color:var(--sub);}
+.btable{width:100%;border-collapse:collapse;font-size:13px;}
+.btable th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);font-weight:600;padding:6px 10px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);text-align:left;background:var(--bg);}
+.btable td{padding:8px 10px;border-bottom:1px solid var(--border);}
+.btable tr:last-child td{border-bottom:none;}
+.btable .r{text-align:right;white-space:nowrap;}
+.btable .sub{color:var(--sub);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏋️ Gym Progress</h1>
+  <div id="storageNotice" class="log-meta" style="display:none;background:var(--card);border:1px solid var(--danger);border-radius:10px;padding:8px 10px;margin-bottom:12px;color:var(--danger)"></div>
+
+  <section id="tab-dashboard" class="tabsec active">
+    <div class="card">
+      <div class="row">
+        <div class="field" style="flex:2">
+          <label>Exercise</label>
+          <select id="exerciseSelect"></select>
+        </div>
+        <div class="field" style="flex:1">
+          <label>Metric</label>
+          <select id="metricSelect">
+            <option value="weight">Top Weight</option>
+            <option value="volume">Volume</option>
+            <option value="adjusted">Bodyweight-Adjusted</option>
+            <option value="bodyweight">Bodyweight</option>
+          </select>
+        </div>
+        <div class="field" style="flex:1;display:none" id="scoreField">
+          <label>Score</label>
+          <select id="scoreSelect">
+            <option value="dots">DOTS</option>
+            <option value="wilks">Wilks</option>
+            <option value="ratio">Lift ÷ Bodyweight</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="chartHolder"></div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div style="font-weight:700;flex:2;min-width:140px">Total volume per workout</div>
+        <select id="volRange"><option value="20">Last 20</option><option value="40">Last 40</option><option value="0">All</option></select>
+        <label class="log-meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="volWarm"> incl. warm-ups</label>
+      </div>
+      <div id="volHolder" style="margin-top:8px"></div>
+    </div>
+    <div class="card" id="dayDetailCard">
+      <div class="empty" id="dayDetail">Tap a point on the chart to see that day's full workout.</div>
+    </div>
+  </section>
+
+  <section id="tab-summary" class="tabsec">
+    <div class="card">
+      <div class="row">
+        <div class="field" style="flex:2"><label>Workout</label><select id="sumDate"></select></div>
+        <button id="sumShare" style="align-self:flex-end">Share image</button>
+      </div>
+    </div>
+    <div class="card" id="sumCard"></div>
+    <div class="log-meta" id="sumStatus"></div>
+  </section>
+
+  <section id="tab-cali" class="tabsec">
+    <div id="caliBody"></div>
+  </section>
+
+  <section id="tab-best" class="tabsec">
+    <div id="bestList"></div>
+  </section>
+
+  <section id="tab-log" class="tabsec">
+    <h2>Add a set</h2>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>Date</label><input type="date" id="f_date"></div>
+        <div class="field"><label>Workout Day</label><input type="text" id="f_day" placeholder="e.g. Bench + Pulling"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field" style="flex:2"><label>Exercise</label>
+          <select id="f_exsel"></select>
+          <input type="text" id="f_exercise" placeholder="Name the new exercise" style="display:none;margin-top:6px">
+        </div>
+        <div class="field"><label>Set Type</label>
+          <select id="f_settype"><option>Work Set</option><option>Warm-up</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>Sets</label><input type="number" id="f_sets" value="1" min="0"></div>
+        <div class="field"><label>Reps</label><input type="number" id="f_reps" value="5" min="0"></div>
+        <div class="field"><label>Weight (lb)</label><input type="number" id="f_weight" value="0" min="0"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>Notes</label><input type="text" id="f_notes" placeholder="optional"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="addBtn">Add Set</button>
+      </div>
+    </div>
+
+    <h2>Bodyweight</h2>
+    <div class="card">
+      <div class="log-meta">Monthly bodyweight (lb). Each lift is scored against the most recent bodyweight on or before its month.</div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>Month</label><input type="month" id="bw_month"></div>
+        <div class="field"><label>Weight (lb)</label><input type="number" id="bw_weight" step="0.1" min="0"></div>
+        <div class="field"><label>Score tables (for DOTS / Wilks)</label>
+          <select id="bw_sex"><option value="">Not set</option><option value="F">Women's</option><option value="M">Men's</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="bwAddBtn">Save Bodyweight</button></div>
+      <div id="bwList" style="margin-top:8px"></div>
+    </div>
+
+    <h2>Backup &amp; sample data</h2>
+    <div class="card">
+      <div class="log-meta">Your workouts are saved in this browser only, on this device. Export a backup now and then, and use it to move to a new phone or computer.</div>
+      <div class="row" style="margin-top:10px">
+        <button id="expJsonBtn">Export backup (JSON)</button>
+        <button class="secondary" id="expCsvBtn">Export spreadsheet (CSV)</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="secondary" id="impJsonBtn">Restore from backup</button>
+        <input type="file" id="impJsonFile" accept=".json,application/json" style="display:none">
+        <button class="secondary" id="sampleBtn">Load sample data</button>
+        <button class="danger" id="clearBtn">Delete all data</button>
+      </div>
+      <div class="log-meta" id="backupStatus" style="margin-top:8px"></div>
+    </div>
+
+    <h2>Import from spreadsheet</h2>
+    <div class="card">
+      <div class="log-meta">For a whole year of history: in Excel, use File → Save As → CSV, then upload the file below. For a quick top-up, select rows in the sheet, copy, and paste into the box instead.</div>
+      <div class="row" style="margin-top:8px">
+        <input type="file" id="fileInput" accept=".csv,.tsv,.txt">
+      </div>
+      <div class="log-meta" style="margin-top:8px">Or paste rows (Date, Workout Day, Exercise, Set Type, Sets, Reps, Weight, [Volume], Notes) — tab or comma separated, header row optional.</div>
+      <textarea id="csvInput" style="margin-top:8px" placeholder="9/8/2026	Bench + Pulling Strength	Bench Press	Work Set	2	3	135		"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="secondary" id="importBtn">Import Rows</button>
+      </div>
+      <div class="log-meta" id="importStatus" style="margin-top:6px"></div>
+    </div>
+
+    <h2>All entries</h2>
+    <div class="card" id="entriesList"></div>
+  </section>
+</div>
+
+<datalist id="exerciseList"></datalist>
+
+<nav>
+  <button class="tab active" data-tab="dashboard"><span class="tabicon">📈</span>Dashboard</button>
+  <button class="tab" data-tab="summary"><span class="tabicon">🧾</span>Summary</button>
+  <button class="tab" data-tab="best"><span class="tabicon">🏆</span>Best Lifts</button>
+  <button class="tab" data-tab="cali"><span class="tabicon">🤸</span>Cali</button>
+  <button class="tab" data-tab="log"><span class="tabicon">📝</span>Log</button>
+</nav>
+
+<script>
+let data = [];
+let bw = {sex:'', weights:[]};
+const LS_DATA = 'gymProgress.entries.v1', LS_BW = 'gymProgress.bodyweight.v1';
+
+// Local calendar date (not UTC), so evening workouts aren't filed under tomorrow.
+function localISO(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function showStorageNotice(msg){
+  const el = document.getElementById('storageNotice');
+  if(el){ el.textContent = msg; el.style.display = 'block'; }
+}
+
+function loadLS(key){
+  try{ const t = localStorage.getItem(key); return t ? JSON.parse(t) : null; }catch(e){ return null; }
+}
+function writeLS(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch(e){ showStorageNotice('Could not save in this browser (storage is blocked or full). Use Export backup in the Log tab so you do not lose your data.'); return false; }
+}
+function initStorage(){
+  const d = loadLS(LS_DATA);
+  data = (d && Array.isArray(d.entries)) ? d.entries : [];
+  const b = loadLS(LS_BW);
+  bw = b ? {sex: b.sex || '', weights: Array.isArray(b.weights) ? b.weights : []} : {sex:'', weights:[]};
+  renderAll();
+}
+// Returns true if the change was saved in this browser.
+function saveData(next){
+  if(!writeLS(LS_DATA, {entries: next})) return false;
+  data = next;
+  renderAll();
+  return true;
+}
+function saveBw(next){
+  if(!writeLS(LS_BW, next)) return false;
+  bw = next;
+  renderAll();
+  return true;
+}
+
+// Most recent bodyweight on or before the lift's month.
+function bodyweightFor(date){
+  const m = String(date).slice(0,7);
+  let best = null;
+  bw.weights.forEach(w=>{ if(w.month <= m && (!best || w.month > best.month)) best = w; });
+  return best ? Number(best.weight) : null;
+}
+
+const DOTS_COEF = {
+  M:[-307.75076, 24.0900756, -0.1918759221, 0.0007391293, -0.000001093],
+  F:[-57.96288, 13.6175032, -0.1126655495, 0.0005158568, -0.0000010706]
+};
+const WILKS_COEF = {
+  M:[-216.0475144, 16.2606339, -0.002388645, -0.00113732, 0.00000701863, -0.00000001291],
+  F:[594.31747775582, -27.23842536447, 0.82112226871, -0.00930733913, 0.00004731582, -0.00000009054]
+};
+function wilksScore(liftLb, bwLb, sex){
+  const c = WILKS_COEF[sex];
+  if(!c || !liftLb || !bwLb) return null;
+  const b = bwLb / 2.20462, l = liftLb / 2.20462;
+  const denom = c[0] + c[1]*b + c[2]*b**2 + c[3]*b**3 + c[4]*b**4 + c[5]*b**5;
+  return denom > 0 ? l * 500 / denom : null;
+}
+function dotsScore(liftLb, bwLb, sex){
+  const c = DOTS_COEF[sex];
+  if(!c || !liftLb || !bwLb) return null;
+  const b = bwLb / 2.20462, l = liftLb / 2.20462;
+  const denom = c[0] + c[1]*b + c[2]*b**2 + c[3]*b**3 + c[4]*b**4;
+  return denom > 0 ? l * 500 / denom : null;
+}
+
+const CATEGORY_DEFS = [
+  {key:'squat',    label:'Squat (All Forms)',            test:n=>/squat/i.test(n)},
+  {key:'deadlift', label:'Deadlift (All Forms)',          test:n=>/dl/i.test(n)},
+  {key:'bench',    label:'Bench Press (All Forms)',       test:n=>/bench/i.test(n)},
+  {key:'pulling',  label:'Pulling (Pull-Ups, Rows, Lat)', test:n=>/pull|row|chin/i.test(n)},
+  {key:'pressing', label:'Pressing (Shoulders, Dips)',    test:n=>/press|dip|ohp/i.test(n)},
+  {key:'core',     label:'Core',                          test:n=>/core|l-?sit|leg raise|toes.to.bar|plank/i.test(n)}
+];
+function categorize(name){
+  for(const c of CATEGORY_DEFS){ if(c.test(name)) return c.key; }
+  return 'other';
+}
+function isDumbbell(name){
+  return /(^|\s)db(\s|$)|dumbbell/i.test(name);
+}
+// Dumbbell-style work doesn't belong in the combined barbell trend lines: DB-named lifts,
+// lifts logged on a day you labelled DB, and movements that are always dumbbell/unilateral.
+function isDumbbellEntry(e){
+  if(isDumbbell(e.exercise)) return true;
+  if(/(^|[^a-z])db([^a-z]|$)|dumbbell/i.test(e.day||'')) return true;
+  return /bulgarian|\bbss\b|split squat|goblet|lunge|step[- ]?up/i.test(e.exercise);
+}
+function categoryLabel(key){
+  if(key==='other') return 'Other';
+  const c = CATEGORY_DEFS.find(c=>c.key===key);
+  return c ? c.label : key;
+}
+
+function fmtDate(d){
+  const dt = new Date(d + 'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+}
+function fmtMonth(m){
+  const dt = new Date(m + '-01T00:00:00');
+  if(isNaN(dt)) return m;
+  return dt.toLocaleDateString(undefined,{month:'short',year:'2-digit'});
+}
+
+const EXERCISE_ALIASES = {"backsquat":"Back Squat","squat":"Back Squat","squats":"Back Squat","frontsquat":"Front Squat","frontsquats":"Front Squat","frontbbsquat":"Front Squat","benchpress":"Bench Press","bench":"Bench Press","barbellbench":"Bench Press","pausedbenchpress":"Paused Bench Press","benchpresspaused":"Paused Bench Press","dbbenchpress":"DB Bench Press","dbbench":"DB Bench Press","dbsquat":"DB Squat","dbsquats":"DB Squat","dbdeadlift":"DB Deadlift","dbdeadlifts":"DB Deadlift","dbshoulderpress":"DB Shoulder Press","dumbbellshoulderpress":"DB Shoulder Press","deadlift":"Deadlift","deadlifts":"Deadlift","dl":"Deadlift","conventionaldeadlift":"Conventional Deadlift","conventionaldeadlifts":"Conventional Deadlift","cdl":"Conventional Deadlift","sumodeadlift":"Sumo Deadlift","sumo":"Sumo Deadlift","sumodl":"Sumo Deadlift","sumodeadlifts":"Sumo Deadlift","sumodeads":"Sumo Deadlift","rdl":"RDL","rdls":"RDL","romaniandeadlift":"RDL","rdl2x3":"RDL","pullups":"Pull-Ups","pullsup":"Pull-Ups","bwpullups":"Pull-Ups","pullupsnowriststraps":"Pull-Ups","weightedpullups":"Weighted Pull-Ups","weightedpullup":"Weighted Pull-Ups","chesttobarpullups":"Chest-to-Bar Pull-Ups","chesttobar":"Chest-to-Bar Pull-Ups","bartochestpullups":"Chest-to-Bar Pull-Ups","chinups":"Chin-Ups","ladderpullups":"Ladder Pull-Ups","muscleups":"Muscle-Ups","bandedmuscleups":"Banded Muscle-Ups","bandedmu":"Banded Muscle-Ups","bandedmuscleup":"Banded Muscle-Ups","bandedmuscleupprogressions":"Banded Muscle-Ups","bandedlsitmuscleups":"Banded L-Sit Muscle-Ups","bandedlsitmuscleupsheavyband":"Banded L-Sit Muscle-Ups","dips":"Dips","parallelbardip":"Dips","parallelbardips":"Dips","pushups":"Push-Ups","trianglepushups":"Triangle Push-Ups","cablerows":"Cable Rows","latpulldown":"Lat Pulldown","latpulldowns":"Lat Pulldown","singlearmlatpulldown":"Single Arm Lat Pulldown","singlearmpulldown":"Single Arm Lat Pulldown","singlearmlatpulldowns":"Single Arm Lat Pulldown","bulgariansplitsquats":"Bulgarian Split Squats","bss":"Bulgarian Split Squats","barbelloverheadpress":"Barbell Overhead Press","barohpress":"Barbell Overhead Press","legcurls":"Leg Curls","hamstringcurls":"Leg Curls","bartricepspushdown":"Bar Triceps Pushdown","barpushdown":"Bar Triceps Pushdown","bartripushdown":"Bar Triceps Pushdown","hanginglegraises":"Hanging Leg Raises","corehanginglegraises":"Hanging Leg Raises","legraises":"Leg Raises","corelegraises":"Leg Raises","toestobar":"Toes-to-Bar","coretoestobar":"Toes-to-Bar","lateralraises":"Lateral Raises","backextensions":"Back Extensions","stepups":"Step-Ups"};
+function exKey(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g,''); }
+// Map a typed or imported name to the exercise you already track, if it's a known variant.
+function canonicalExercise(name){
+  const n = String(name||'').trim().replace(/\s+/g,' ');
+  if(!n) return n;
+  const k = exKey(n);
+  if(EXERCISE_ALIASES[k]) return EXERCISE_ALIASES[k];
+  const hit = data.find(e=>exKey(e.exercise)===k || exKey(e.exercise)===k.replace(/s$/,'') || exKey(e.exercise).replace(/s$/,'')===k);
+  return hit ? hit.exercise : n;
+}
+
+function renderExerciseChooser(){
+  const sel = document.getElementById('f_exsel');
+  if(!sel) return;
+  const prev = sel.value;
+  const counts = {};
+  data.forEach(e=>{ if(e.exercise) counts[e.exercise]=(counts[e.exercise]||0)+1; });
+  const names = Object.keys(counts).sort((a,b)=>a.localeCompare(b, undefined, {sensitivity:'base'}));
+  // Recently used: the exercises from your latest sessions, newest first.
+  const lastSeen = {};
+  data.forEach(e=>{ if(e.exercise && e.date && (!lastSeen[e.exercise] || e.date>lastSeen[e.exercise])) lastSeen[e.exercise]=e.date; });
+  const recent = Object.keys(lastSeen).sort((a,b)=>lastSeen[b].localeCompare(lastSeen[a]) || counts[b]-counts[a]).slice(0,8);
+  const opt = n=>`<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`;
+  sel.innerHTML = '<option value="">Choose an exercise…</option>' +
+    (recent.length ? '<optgroup label="Recently used">' + recent.map(opt).join('') + '</optgroup>' : '') +
+    '<optgroup label="All exercises (A–Z)">' + names.map(opt).join('') + '</optgroup>' +
+    '<option value="__new__">➕ New exercise…</option>';
+  if(prev && [...sel.options].some(o=>o.value===prev)) sel.value = prev;
+}
+
+function uniqueExercises(){
+  return [...new Set(data.map(e=>e.exercise).filter(Boolean))].sort();
+}
+
+function renderExerciseOptions(){
+  const sel = document.getElementById('exerciseSelect');
+  const prev = sel.value;
+  const list = uniqueExercises();
+  const catsPresent = CATEGORY_DEFS.filter(c=>['squat','deadlift','bench'].includes(c.key) && list.some(ex=>categorize(ex)===c.key));
+  let html = '';
+  if(catsPresent.length){
+    html += '<optgroup label="Categories (combined)">' +
+      catsPresent.map(c=>`<option value="cat:${c.key}">${c.label}</option>`).join('') +
+      '</optgroup>';
+  }
+  html += '<optgroup label="Individual Exercises">' +
+    list.map(ex=>`<option value="${ex}">${ex}</option>`).join('') +
+    '</optgroup>';
+  sel.innerHTML = html;
+  if(prev && [...sel.options].some(o=>o.value===prev)) sel.value = prev;
+  const dl = document.getElementById('exerciseList');
+  dl.innerHTML = list.map(ex=>`<option value="${ex}">`).join('');
+}
+
+function drawLine(pointsIn, title){
+  const holder = document.getElementById('chartHolder');
+  if(pointsIn.length<2){ holder.innerHTML='<div class="empty">Add at least two months of bodyweight to see a trend.</div>'; return; }
+  const months = pointsIn.map(p=>p.month), values = pointsIn.map(p=>p.val);
+  const W=640,H=240,padL=46,padR=16,padT=22,padB=34;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const maxV=Math.max(...values)+2, minV=Math.min(...values)-2;
+  const xStep=plotW/(months.length-1);
+  const yScale=v=>padT+plotH-((v-minV)/(maxV-minV||1))*plotH;
+  const pts=values.map((v,i)=>[padL+i*xStep,yScale(v)]);
+  const path=pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const dots=pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--accent)"><title>${fmtMonth(months[i])}: ${values[i]} lb</title></circle>`).join('');
+  const xlabels=pts.map((p,i)=> i%Math.ceil(months.length/8||1)===0 ? `<text x="${p[0].toFixed(1)}" y="${H-10}" font-size="10" fill="var(--sub)" text-anchor="middle">${fmtMonth(months[i])}</text>` : '').join('');
+  let grid='', yl='';
+  for(let t=0;t<=4;t++){
+    const v=minV+(maxV-minV)*t/4, y=yScale(v);
+    grid+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+    yl+=`<text x="${padL-8}" y="${(y+3).toFixed(1)}" font-size="10" fill="var(--sub)" text-anchor="end">${Math.round(v)}</text>`;
+  }
+  holder.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;overflow:visible">${grid}${yl}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${dots}${xlabels}<text x="${padL}" y="14" font-size="11" fill="var(--sub)">${title}</text></svg>`;
+}
+
+function renderBw(){
+  const sel=document.getElementById('bw_sex');
+  if(sel && document.activeElement!==sel) sel.value=bw.sex||'';
+  const holder=document.getElementById('bwList');
+  const list=bw.weights.slice().sort((a,b)=>b.month.localeCompare(a.month));
+  holder.innerHTML=list.length ? list.map(w=>`
+    <div class="log-item"><div>${fmtMonth(w.month)} <span class="log-meta">· ${w.weight} lb</span></div>
+    <button class="danger" data-bwdel="${w.month}">✕</button></div>`).join('') : '<div class="empty">No bodyweights yet.</div>';
+  holder.querySelectorAll('[data-bwdel]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const m=btn.getAttribute('data-bwdel');
+      saveBw({sex:bw.sex, weights:bw.weights.filter(w=>w.month!==m)});
+    });
+  });
+}
+
+function drawChart(){
+  const ex = document.getElementById('exerciseSelect').value;
+  const metricRaw = document.getElementById('metricSelect').value;
+  document.getElementById('scoreField').style.display = metricRaw==='adjusted' ? 'flex' : 'none';
+  const metric = metricRaw==='adjusted' ? document.getElementById('scoreSelect').value : metricRaw;
+  const holder = document.getElementById('chartHolder');
+  const isCat = ex.startsWith('cat:');
+  const catKey = isCat ? ex.slice(4) : null;
+  if((metric==='dots' || metric==='wilks') && !bw.sex){
+    holder.innerHTML = '<div class="empty">DOTS and Wilks use separate formulas for women and men. Pick one in the Bodyweight section of the Log tab, or switch the Score to Lift ÷ Bodyweight.</div>';
+    return;
+  }
+  if(metric==='bodyweight'){
+    drawLine(bw.weights.slice().sort((a,b)=>a.month.localeCompare(b.month)).map(w=>({month:w.month,val:Number(w.weight)})), 'Bodyweight (lb)');
+    return;
+  }
+  let rows = data.filter(e=>{
+    if(e.setType!=='Work Set') return false;
+    if(isCat) return categorize(e.exercise)===catKey && !isDumbbellEntry(e) && !/front/i.test(e.exercise);
+    return e.exercise===ex;
+  });
+  if(rows.length===0){
+    holder.innerHTML = isCat
+      ? '<div class="empty">No barbell/bodyweight work-set data for this category yet (dumbbell, unilateral and front-squat variants are excluded from combined trend lines since the weight scale isn\'t comparable).</div>'
+      : '<div class="empty">No work-set data for this exercise yet.</div>';
+    return;
+  }
+
+  const byMonth = {};
+  rows.forEach(r=>{
+    const month = r.date.slice(0,7);
+    let val;
+    if(metric==='weight') val = Number(r.weight)||0;
+    else if(metric==='volume') val = (Number(r.sets)||0)*(Number(r.reps)||0)*(Number(r.weight)||0);
+    else {
+      const body = bodyweightFor(r.date);
+      const w = Number(r.weight)||0;
+      if(!body || !w) return;
+      val = metric==='ratio' ? w/body : metric==='wilks' ? wilksScore(w, body, bw.sex) : dotsScore(w, body, bw.sex);
+      if(val==null) return;
+      val = Math.round(val*100)/100;
+    }
+    if(!byMonth[month] || val > byMonth[month].val) byMonth[month] = {val, exercise:r.exercise, date:r.date};
+  });
+  const months = Object.keys(byMonth).sort();
+  const values = months.map(m=>byMonth[m].val);
+  if(months.length===0){
+    holder.innerHTML = '<div class="empty">No lifts with a matching bodyweight yet. Add bodyweights in the Log tab.</div>';
+    return;
+  }
+
+  if(months.length===1){
+    holder.innerHTML = `<div class="empty">Only one month of data so far (${fmtMonth(months[0])}: ${values[0]}). Log more sessions to see a trend line.</div>`;
+    return;
+  }
+
+  const W=640,H=240,padL=46,padR=16,padT=22,padB=34;
+  const plotW = W-padL-padR, plotH = H-padT-padB;
+  const maxV = Math.max(...values), minV = Math.min(0,Math.min(...values));
+  const xStep = months.length>1 ? plotW/(months.length-1) : 0;
+  const yScale = v => padT + plotH - ((v-minV)/(maxV-minV||1))*plotH;
+  const pts = values.map((v,i)=>[padL+i*xStep, yScale(v)]);
+  const path = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const dots = pts.map((p,i)=>{
+    const m = months[i];
+    const info = byMonth[m];
+    const tip = isCat
+      ? `${fmtMonth(m)}: ${values[i]} (${info.exercise}, ${fmtDate(info.date)}) — tap for full workout`
+      : `${fmtMonth(m)}: ${values[i]} (${fmtDate(info.date)}) — tap for full workout`;
+    return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7" fill="var(--accent)" fill-opacity="0" data-date="${info.date}" style="cursor:pointer"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--accent)" style="pointer-events:none"><title>${tip}</title></circle>`;
+  }).join('');
+  const xlabels = pts.map((p,i)=> i%Math.ceil(months.length/8||1)===0 ? `<text x="${p[0].toFixed(1)}" y="${H-10}" font-size="10" fill="var(--sub)" text-anchor="middle">${fmtMonth(months[i])}</text>` : '').join('');
+
+  const tickCount = 4;
+  let gridlines = '', ylabels = '';
+  for(let t=0;t<=tickCount;t++){
+    const v = minV + (maxV-minV)*t/tickCount;
+    const y = yScale(v);
+    const label = Number.isInteger(v) ? v : v.toFixed(metric==='ratio' ? 2 : 1);
+    gridlines += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${t===0?'0':'3,3'}"/>`;
+    ylabels += `<text x="${padL-8}" y="${(y+3).toFixed(1)}" font-size="10" fill="var(--sub)" text-anchor="end">${label}</text>`;
+  }
+
+  holder.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;overflow:visible">
+    ${gridlines}
+    ${ylabels}
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+    ${dots}
+    ${xlabels}
+    <text x="${padL}" y="14" font-size="11" fill="var(--sub)">${{weight:'Top weight (lb)',volume:'Volume',ratio:'Lift ÷ bodyweight (×)',dots:'DOTS score',wilks:'Wilks score'}[metric]} — max: ${maxV}${isCat?' (tap points for details)':' (tap a point for details)'}</text>
+  </svg>`;
+
+  holder.querySelectorAll('circle[data-date]').forEach(c=>{
+    c.addEventListener('click', ()=> showDayDetail(c.getAttribute('data-date')));
+  });
+}
+
+function fmtNum(n){ return Math.round(n).toLocaleString(); }
+
+function volumeByDay(incWarm){
+  const byDay = {};
+  data.forEach(e=>{
+    if(!e.date) return;
+    if(e.setType!=='Work Set' && !(incWarm && e.setType==='Warm-up')) return;
+    const v = (Number(e.sets)||0)*(Number(e.reps)||0)*(Number(e.weight)||0);
+    byDay[e.date] = (byDay[e.date]||0) + v;
+  });
+  return byDay;
+}
+
+function drawVolume(){
+  const holder = document.getElementById('volHolder');
+  const incWarm = document.getElementById('volWarm').checked;
+  const n = Number(document.getElementById('volRange').value);
+  const byDay = volumeByDay(incWarm);
+  let days = Object.keys(byDay).filter(d=>byDay[d]>0).sort();
+  if(days.length===0){ holder.innerHTML='<div class="empty">No weighted sets yet.</div>'; return; }
+  const all = days;
+  if(n) days = days.slice(-n);
+  const vals = days.map(d=>byDay[d]);
+  const maxV = Math.max(...vals);
+  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+  const bestDay = days[vals.indexOf(maxV)];
+  const W=640,H=220,padL=50,padR=10,padT=14,padB=30;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const bw_ = plotW/days.length;
+  const yS = v => padT + plotH - (v/maxV)*plotH;
+  let grid='';
+  for(let t=0;t<=4;t++){
+    const v=maxV*t/4, y=yS(v);
+    grid+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${t===0?'0':'3,3'}"/><text x="${padL-6}" y="${(y+3).toFixed(1)}" font-size="10" fill="var(--sub)" text-anchor="end">${v>=1000?(v/1000).toFixed(v%1000===0?0:1)+'k':Math.round(v)}</text>`;
+  }
+  const step = Math.ceil(days.length/6);
+  const bars = days.map((d,i)=>{
+    const x = padL + i*bw_, h = (vals[i]/maxV)*plotH;
+    const label = i%step===0 ? `<text x="${(x+bw_/2).toFixed(1)}" y="${H-10}" font-size="10" fill="var(--sub)" text-anchor="middle">${fmtDate(d).replace(/,?\s*\d{4}$/,'')}</text>` : '';
+    return `<rect x="${(x+1).toFixed(1)}" y="${yS(vals[i]).toFixed(1)}" width="${Math.max(bw_-2,1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(--accent)" data-date="${d}" style="cursor:pointer"><title>${fmtDate(d)}: ${fmtNum(vals[i])} lb</title></rect>${label}`;
+  }).join('');
+  holder.innerHTML = `<div class="log-meta" style="margin-bottom:4px">Average ${fmtNum(avg)} lb · Best ${fmtNum(maxV)} lb on ${fmtDate(bestDay)} · ${all.length} workouts logged (sets × reps × weight, summed)</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}${bars}</svg>`;
+  holder.querySelectorAll('rect[data-date]').forEach(r=>r.addEventListener('click',()=>showDayDetail(r.getAttribute('data-date'))));
+}
+
+function weekKey(d){
+  const dt = new Date(d+'T00:00:00');
+  const day = (dt.getDay()+6)%7; // Monday = 0
+  dt.setDate(dt.getDate()-day);
+  return localISO(dt);
+}
+
+function buildSummary(date){
+  const rows = data.filter(e=>e.date===date);
+  const work = rows.filter(e=>e.setType==='Work Set');
+  const label = rows.find(r=>r.day)?.day || '';
+  const volume = work.reduce((a,e)=>a+(Number(e.sets)||0)*(Number(e.reps)||0)*(Number(e.weight)||0),0);
+  const totalSets = work.reduce((a,e)=>a+(Number(e.sets)||0),0);
+  const exercises = [...new Set(work.map(e=>e.exercise))];
+  // PRs: beat everything logged on earlier dates for that exercise
+  const prs = [];
+  exercises.forEach(ex=>{
+    const today = work.filter(e=>e.exercise===ex);
+    const before = data.filter(e=>e.exercise===ex && e.setType==='Work Set' && e.date<date);
+    if(before.length===0) return;
+    const topW = Math.max(...today.map(e=>Number(e.weight)||0));
+    const prevW = Math.max(...before.map(e=>Number(e.weight)||0));
+    if(topW>0 && topW>prevW){ prs.push(ex+': '+topW+' lb (was '+prevW+')'); return; }
+    if(topW===0){
+      const topR = Math.max(...today.map(e=>Number(e.reps)||0));
+      const prevR = Math.max(...before.map(e=>Number(e.reps)||0));
+      if(topR>prevR) prs.push(ex+': '+topR+' reps (was '+prevR+')');
+    }
+  });
+  // movement split by sets
+  const split = {};
+  work.forEach(e=>{ const k=categorize(e.exercise); split[k]=(split[k]||0)+(Number(e.sets)||0); });
+  const splitList = Object.keys(split).map(k=>({label:categoryLabel(k).replace(/ \(.*\)/,''), sets:split[k], pct: totalSets? split[k]/totalSets*100 : 0})).sort((a,b)=>b.sets-a.sets);
+  // consistency
+  const month = date.slice(0,7);
+  const allDays = [...new Set(data.filter(e=>e.setType==='Work Set').map(e=>e.date))].sort();
+  const monthCount = allDays.filter(d=>d.startsWith(month) && d<=date).length;
+  const weeks = new Set(allDays.filter(d=>d<=date).map(weekKey));
+  let streak = 0, wk = new Date(weekKey(date)+'T00:00:00');
+  while(weeks.has(localISO(wk))){ streak++; wk.setDate(wk.getDate()-7); }
+  const vols = volumeByDay(false);
+  const prior = Object.keys(vols).filter(d=>d<date && vols[d]>0).sort().slice(-10);
+  const avgPrior = prior.length ? prior.reduce((a,d)=>a+vols[d],0)/prior.length : 0;
+  return {date,label,volume,totalSets,exercises:exercises.length,prs,splitList,monthCount,streak,avgPrior};
+}
+
+function drawSummary(){
+  const sel = document.getElementById('sumDate');
+  const days = [...new Set(data.filter(e=>e.setType==='Work Set').map(e=>e.date))].sort().reverse();
+  const prev = sel.value;
+  sel.innerHTML = days.map(d=>{
+    const lbl = data.find(e=>e.date===d && e.day)?.day || '';
+    return `<option value="${d}">${fmtDate(d)}${lbl?' · '+lbl:''}</option>`;
+  }).join('');
+  if(prev && days.includes(prev)) sel.value = prev;
+  const card = document.getElementById('sumCard');
+  if(days.length===0){ card.innerHTML='<div class="empty">Log a workout to see its summary.</div>'; return; }
+  const sm = buildSummary(sel.value);
+  const vsAvg = sm.avgPrior ? Math.round((sm.volume/sm.avgPrior-1)*100) : null;
+  card.innerHTML = `
+    <div style="font-weight:700;font-size:18px">${fmtDate(sm.date)}${sm.label?' · '+sm.label:''}</div>
+    <div class="row" style="margin:12px 0;gap:16px">
+      <div><div style="font-size:26px;font-weight:800">${fmtNum(sm.volume)}</div><div class="log-meta">lb total volume</div></div>
+      <div><div style="font-size:26px;font-weight:800">${sm.totalSets}</div><div class="log-meta">work sets</div></div>
+      <div><div style="font-size:26px;font-weight:800">${sm.exercises}</div><div class="log-meta">exercises</div></div>
+    </div>
+    ${vsAvg!==null ? `<div class="log-meta">${vsAvg>=0?'+':''}${vsAvg}% vs your previous 10 workouts' average</div>`:''}
+    <div class="cat-header">Personal records</div>
+    ${sm.prs.length ? sm.prs.map(p=>`<div style="padding:3px 0">🏅 ${p}</div>`).join('') : '<div class="log-meta">No new records this session.</div>'}
+    <div class="cat-header">Movement split (by sets)</div>
+    ${sm.splitList.map(x=>`<div style="margin:6px 0"><div class="log-meta" style="display:flex;justify-content:space-between"><span>${x.label}</span><span>${x.sets} sets · ${Math.round(x.pct)}%</span></div><div style="height:8px;background:var(--border);border-radius:4px"><div style="height:8px;width:${x.pct.toFixed(0)}%;background:var(--accent);border-radius:4px"></div></div></div>`).join('')}
+    <div class="cat-header">Consistency</div>
+    <div>${sm.monthCount} workout${sm.monthCount===1?'':'s'} in ${fmtMonth(sm.date.slice(0,7))} · ${sm.streak}-week streak</div>`;
+}
+
+function shareSummary(){
+  const sel = document.getElementById('sumDate');
+  if(!sel.value) return;
+  const sm = buildSummary(sel.value);
+  const status = document.getElementById('sumStatus');
+  const W=1080,H=1350;
+  const c = document.createElement('canvas'); c.width=W; c.height=H;
+  const g = c.getContext('2d');
+  g.fillStyle='#101214'; g.fillRect(0,0,W,H);
+  const F='-apple-system, Helvetica, Arial, sans-serif';
+  g.fillStyle='#9aa1a9'; g.font='600 34px '+F; g.fillText('WORKOUT SUMMARY', 80, 120);
+  g.fillStyle='#f1f2f4'; g.font='800 64px '+F; g.fillText(fmtDate(sm.date)+(sm.label?' · '+sm.label:''), 80, 205, W-160);
+  const stats=[[fmtNum(sm.volume),'lb total volume'],[String(sm.totalSets),'work sets'],[String(sm.exercises),'exercises']];
+  stats.forEach((st,i)=>{
+    g.fillStyle='#5b8def'; g.font='800 96px '+F; g.fillText(st[0], 80+i*330, 360);
+    g.fillStyle='#9aa1a9'; g.font='500 32px '+F; g.fillText(st[1], 80+i*330, 410);
+  });
+  let y=520;
+  g.fillStyle='#9aa1a9'; g.font='600 34px '+F; g.fillText('PERSONAL RECORDS', 80, y); y+=56;
+  g.fillStyle='#f1f2f4'; g.font='500 40px '+F;
+  if(sm.prs.length){ sm.prs.slice(0,4).forEach(p=>{ g.fillText('🏅 '+p, 80, y, W-160); y+=58; }); }
+  else { g.fillStyle='#9aa1a9'; g.fillText('No new records this session', 80, y); y+=58; }
+  y+=40;
+  g.fillStyle='#9aa1a9'; g.font='600 34px '+F; g.fillText('MOVEMENT SPLIT', 80, y); y+=30;
+  sm.splitList.slice(0,5).forEach(x=>{
+    y+=54;
+    g.fillStyle='#f1f2f4'; g.font='500 34px '+F; g.fillText(x.label, 80, y);
+    g.textAlign='right'; g.fillText(Math.round(x.pct)+'%', W-80, y); g.textAlign='left';
+    g.fillStyle='#2b2f33'; g.fillRect(80, y+14, W-160, 14);
+    g.fillStyle='#5b8def'; g.fillRect(80, y+14, (W-160)*x.pct/100, 14);
+    y+=34;
+  });
+  g.fillStyle='#9aa1a9'; g.font='500 34px '+F;
+  g.fillText(sm.monthCount+' workout'+(sm.monthCount===1?'':'s')+' this month · '+sm.streak+'-week streak', 80, H-80);
+  c.toBlob(blob=>{
+    if(!blob){ status.textContent='Could not create the image.'; return; }
+    try{
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'workout-'+sm.date+'.png';
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 2000);
+      status.textContent = 'Image saved. If it opens in a new tab on iPhone, press and hold it and choose Save to Photos.';
+    }catch(e){
+      status.textContent = 'Could not save the image.';
+    }
+  }, 'image/png');
+}
+
+function showDayDetail(date){
+  const panel = document.getElementById('dayDetail');
+  const dayRows = data.filter(e=>e.date===date);
+  if(dayRows.length===0){ panel.innerHTML = '<div class="empty">No entries found for that day.</div>'; return; }
+  const dayLabel = dayRows.find(r=>r.day)?.day || '';
+  const grouped = {};
+  dayRows.forEach(r=>{ (grouped[r.exercise] = grouped[r.exercise]||[]).push(r); });
+
+  panel.innerHTML = `
+    <div style="margin-bottom:10px">
+      <div style="font-weight:700;font-size:16px">${fmtDate(date)}${dayLabel ? ' · '+dayLabel : ''}</div>
+      <div class="log-meta">Total volume: ${fmtNum(volumeByDay(false)[date]||0)} lb (work sets)${volumeByDay(true)[date] !== volumeByDay(false)[date] ? ' · '+fmtNum(volumeByDay(true)[date]||0)+' lb with warm-ups' : ''}</div>
+    </div>
+    ${Object.keys(grouped).map(ex=>`
+      <div style="margin-bottom:10px">
+        <div class="best-name" style="margin-bottom:4px">${ex}</div>
+        ${grouped[ex].map(r=>`
+          <div class="log-meta" style="padding:2px 0">
+            <span class="pill">${r.setType}</span> ${r.sets}x${r.reps}${r.weight?' @'+r.weight+'lb':''}${r.notes?' · '+r.notes:''}
+          </div>`).join('')}
+      </div>`).join('')}
+  `;
+  document.getElementById('dayDetailCard').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function epley(w, r){ r = Number(r)||0; w = Number(w)||0; return (w>0 && r>0 && r<=12) ? w*(1+r/30) : 0; }
+
+// Heaviest valid barbell set for one of the big three (dumbbell, front and unilateral work excluded).
+function topLift(catKey){
+  let best = null;
+  data.forEach(e=>{
+    if(e.setType!=='Work Set') return;
+    if(categorize(e.exercise)!==catKey || isDumbbellEntry(e) || /front|rdl|romanian/i.test(e.exercise)) return;
+    const w = Number(e.weight)||0;
+    if(w>0 && (!best || w>Number(best.weight))) best = e;
+  });
+  return best;
+}
+
+function renderBest(){
+  const holder = document.getElementById('bestList');
+  const exercises = uniqueExercises();
+  if(exercises.length===0){ holder.innerHTML='<div class="empty">No entries yet.</div>'; return; }
+
+  // --- headline cards ---
+  const big = [['squat','Squat'],['bench','Bench'],['deadlift','Deadlift']].map(([k,l])=>({k,l,e:topLift(k)}));
+  const total = big.every(b=>b.e) ? big.reduce((a,b)=>a+Number(b.e.weight),0) : 0;
+  const bwNow = bodyweightFor(localISO(new Date()));
+  const dots = total && bw.sex && bwNow ? dotsScore(total, bwNow, bw.sex) : null;
+  const heroCards = big.map(b=> b.e ? `
+      <div class="hero"><div class="hero-label">${b.l}</div><div class="hero-num">${b.e.weight}<span class="hero-unit"> lb</span></div>
+      <div class="hero-sub">${b.e.sets}×${b.e.reps} · ${fmtDate(b.e.date)}, '${b.e.date.slice(2,4)}${bwNow ? ' · '+(b.e.weight/bwNow).toFixed(2)+'× BW' : ''}</div></div>` :
+      `<div class="hero"><div class="hero-label">${b.l}</div><div class="hero-num">–</div></div>`).join('');
+  const totalCard = total ? `<div class="hero hero-total"><div class="hero-label">Total (squat + bench + deadlift)</div>
+      <div class="hero-num">${fmtNum(total)}<span class="hero-unit"> lb</span></div>
+      <div class="hero-sub">${bwNow ? 'at '+bwNow+' lb bodyweight' : ''}${dots ? ' · DOTS '+dots.toFixed(1) : (bwNow && !bw.sex ? ' · set score tables in Log for DOTS' : '')}</div></div>` : '';
+  const headline = `<div class="hero-grid">${heroCards}</div>${totalCard}<div class="log-meta" style="margin:-4px 0 12px">Heaviest barbell work set. Dumbbell, front squat and RDL work is excluded.</div>`;
+
+  // --- per-exercise rows ---
+  const items = exercises.map(ex=>{
+    const rows = data.filter(e=>e.exercise===ex && e.setType==='Work Set');
+    if(rows.length===0) return null;
+    let best = rows[0];
+    rows.forEach(r=>{ if(Number(r.weight)>Number(best.weight)) best=r; });
+    let e1 = 0; rows.forEach(r=>{ e1 = Math.max(e1, epley(r.weight, r.reps)); });
+    if(!(Number(best.weight)>0)){ rows.forEach(r=>{ if(Number(r.reps)>Number(best.reps)) best=r; }); }
+    return {ex, best, e1, cat: categorize(ex)};
+  }).filter(Boolean);
+
+  const order = [...CATEGORY_DEFS.map(c=>c.key), 'other'];
+  const groups = {};
+  items.forEach(it=>{ (groups[it.cat] = groups[it.cat]||[]).push(it); });
+  Object.values(groups).forEach(list=>list.sort((a,b)=>Number(b.best.weight)-Number(a.best.weight) || Number(b.best.reps)-Number(a.best.reps)));
+
+  const tables = order.filter(k=>groups[k]).map(k=>`
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="cat-header" style="margin:0;padding:12px 14px 8px">${categoryLabel(k)}</div>
+      <table class="btable">
+        <thead><tr><th>Exercise</th><th class="r">Best set</th><th class="r">Est. 1RM</th><th class="r">Date</th></tr></thead>
+        <tbody>${groups[k].map(it=>{
+          const w = Number(it.best.weight)||0;
+          const set = w>0 ? `${it.best.sets}×${it.best.reps} @ ${w}` : `${it.best.reps} reps`;
+          return `<tr><td>${it.ex}</td><td class="r">${set}</td><td class="r">${it.e1? Math.round(it.e1) : '–'}</td><td class="r sub">${fmtDate(it.best.date)}, '${it.best.date.slice(2,4)}</td></tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`).join('');
+
+  holder.innerHTML = headline + tables;
+}
+
+
+// ---------- Calisthenics ----------
+const BAND_LEVELS = {
+  5:{name:'Heavy',color:'#22a06b',desc:'green'},
+  4:{name:'Medium',color:'#3b82f6',desc:'blue'},
+  3:{name:'Pink + white',color:'linear-gradient(90deg,#ec6fa8 50%,#f6f3ee 50%)',desc:'combo'},
+  2:{name:'Medium-light',color:'#ec6fa8',desc:'pink'},
+  1:{name:'Light',color:'#e5c230',desc:'yellow / white'}
+};
+// Reads the band from a set's notes. Stacked bands count as the heaviest one in the stack.
+function bandLevel(notes){
+  let t = String(notes||'').toLowerCase();
+  if(/blue/.test(t) && /white/.test(t)) return 5;   // blue + white combo is harder than the heavy band, so it counts as heavy
+  // Green or black stacked with any other band is so much assistance that it is not counted at all (-1).
+  if(/green|heavy|black/.test(t) && /\b(yellow|white|pink|blue|red|purple|medium|light)\b/.test(t)) return -1;
+  const lv = [];
+  const pink = /medium[- ]?light|pink/.test(t);
+  if(pink) t = t.replace(/medium[- ]?light|pink/g,' ');
+  const lite = /yellow|white|light/.test(t);
+  if(pink && /white/.test(t)) lv.push(3);   // pink + white combo: a bit more assistance than pink alone
+  else { if(pink) lv.push(2); if(lite) lv.push(1); }
+  if(/green|heavy|black/.test(t)) lv.push(5);
+  if(/blue|medium/.test(t)) lv.push(4);
+  return lv.length ? Math.max(...lv) : null;
+}
+function isMuscleUp(e){
+  return /muscle[- ]?up/i.test(e.exercise) && !/pull/i.test(e.exercise) && !(Number(e.weight)>0);
+}
+function isWeightedPullUp(e){
+  return (/weighted.*pull/i.test(e.exercise) || (/muscle[- ]?up or weighted pull/i.test(e.exercise) && Number(e.weight)>0)) && Number(e.weight)>0;
+}
+function isDip(e){ return /\bdips?\b/i.test(e.exercise); }
+
+function monthlyTop(rows){
+  const m = {};
+  rows.forEach(r=>{ const k=r.date.slice(0,7), w=Number(r.weight)||0; if(!m[k] || w>m[k].w) m[k]={w,date:r.date,reps:r.reps}; });
+  return Object.keys(m).sort().map(k=>({month:k,...m[k]}));
+}
+function miniChart(points, title){
+  if(points.length<2) return '<div class="empty">Log at least two months of weighted sets to see a trend.</div>';
+  const W=640,H=200,pl=40,pr=14,pt=22,pb=28;
+  const vals = points.map(p=>p.w), maxV = Math.max(...vals), minV = 0;
+  const x = i => pl + i*(W-pl-pr)/(points.length-1);
+  const y = v => pt + (H-pt-pb) - ((v-minV)/(maxV-minV||1))*(H-pt-pb);
+  let grid='';
+  for(let t=0;t<=4;t++){ const v=maxV*t/4, yy=y(v);
+    grid += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${W-pr}" y2="${yy.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${t===0?'0':'3,3'}"/><text x="${pl-6}" y="${(yy+3).toFixed(1)}" font-size="10" fill="var(--sub)" text-anchor="end">${Math.round(v)}</text>`; }
+  const path = points.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.w).toFixed(1)).join(' ');
+  const step = Math.ceil(points.length/7);
+  const dots = points.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="4" fill="var(--accent)"><title>${fmtMonth(p.month)}: +${p.w} lb × ${p.reps}</title></circle>` + (i%step===0?`<text x="${x(i).toFixed(1)}" y="${H-8}" font-size="10" fill="var(--sub)" text-anchor="middle">${fmtMonth(p.month)}</text>`:'')).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><text x="${pl}" y="13" font-size="11" fill="var(--sub)">${title}</text>${grid}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${dots}</svg>`;
+}
+
+function renderCali(){
+  const holder = document.getElementById('caliBody');
+  if(!holder) return;
+  const work = data.filter(e=>e.setType==='Work Set');
+  const wpu = work.filter(isWeightedPullUp), dips = work.filter(e=>isDip(e) && Number(e.weight)>0), dipsBw = work.filter(e=>isDip(e));
+  const mus = work.filter(isMuscleUp);
+  const bwNow = bodyweightFor(localISO(new Date()));
+  const heaviest = rows => rows.reduce((b,r)=>(!b || Number(r.weight)>Number(b.weight) || (Number(r.weight)===Number(b.weight) && Number(r.reps)>Number(b.reps))) ? r : b, null);
+  const bestWpu = heaviest(wpu), bestDip = heaviest(dips);
+  const dipReps = dipsBw.reduce((b,r)=>(!b || Number(r.reps)>Number(b.reps)) ? r : b, null);
+
+  // Muscle-ups: less assistance is better.
+  const withBand = mus.map(r=>({r, lvl: bandLevel(r.notes)}));
+  const known = withBand.filter(x=>x.lvl!=null && x.lvl>0);
+  let bestMu = null;
+  known.forEach(x=>{ if(!bestMu || x.lvl<bestMu.lvl || (x.lvl===bestMu.lvl && Number(x.r.reps)>Number(bestMu.r.reps))) bestMu = x; });
+  const lastMu = mus.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+
+  const dot = lvl => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${BAND_LEVELS[lvl].color};border:1px solid var(--border);box-sizing:border-box;margin-right:6px;vertical-align:middle"></span>`;
+  const cards = `<div class="hero-grid">
+    <div class="hero"><div class="hero-label">Weighted pull-up</div>
+      <div class="hero-num">${bestWpu ? '+'+bestWpu.weight : '–'}<span class="hero-unit"> lb</span></div>
+      <div class="hero-sub">${bestWpu ? bestWpu.sets+'×'+bestWpu.reps+' · '+fmtDate(bestWpu.date)+', \''+bestWpu.date.slice(2,4) : 'no sets yet'}</div></div>
+    <div class="hero"><div class="hero-label">Weighted dip</div>
+      <div class="hero-num">${bestDip ? '+'+bestDip.weight : '–'}<span class="hero-unit"> lb</span></div>
+      <div class="hero-sub">${bestDip ? bestDip.sets+'×'+bestDip.reps+' · '+fmtDate(bestDip.date)+', \''+bestDip.date.slice(2,4) : 'no sets yet'}</div></div>
+    <div class="hero"><div class="hero-label">Muscle-up</div>
+      <div class="hero-num" style="font-size:18px;line-height:2;white-space:nowrap">${bestMu ? dot(bestMu.lvl)+BAND_LEVELS[bestMu.lvl].name : '–'}</div>
+      <div class="hero-sub">${bestMu ? 'band · '+bestMu.r.sets+'×'+bestMu.r.reps+' · '+fmtDate(bestMu.r.date)+', \''+bestMu.r.date.slice(2,4) : 'no band noted yet'}</div></div>
+  </div>
+  <div class="log-meta" style="margin-bottom:12px">Added weight on top of bodyweight${bwNow?' ('+bwNow+' lb now)':''}. Muscle-up ranks by assistance: less band is better.</div>`;
+
+  // Muscle-up table by band
+  const byLvl = {};
+  known.forEach(x=>{ const o = byLvl[x.lvl] = byLvl[x.lvl] || {best:0,bestDate:'',last:''}; const rp = Number(x.r.reps)||0; if(rp>o.best || (rp===o.best && x.r.date>o.bestDate)){ o.best = rp; o.bestDate = x.r.date; } if(x.r.date>o.last) o.last = x.r.date; });
+  const lvlRows = [1,2,3,4,5].map(l=>{
+    const o = byLvl[l];
+    return `<tr><td>${dot(l)}${BAND_LEVELS[l].name} <span class="sub">(${BAND_LEVELS[l].desc})</span></td>` +
+      (o ? `<td class="r"><b>${o.best}</b> reps</td><td class="r sub">${fmtDate(o.bestDate)}, '${o.bestDate.slice(2,4)}</td><td class="r sub">${fmtDate(o.last)}, '${o.last.slice(2,4)}</td>` : `<td class="r sub">–</td><td class="r sub">–</td><td class="r sub">–</td>`) + '</tr>';
+  }).join('');
+  const unknownCount = withBand.filter(x=>x.lvl==null).length;
+  const comboCount = withBand.filter(x=>x.lvl===-1).length;
+  const muTable = `<div class="card" style="padding:0;overflow:hidden">
+    <div class="cat-header" style="margin:0;padding:12px 14px 8px">Muscle-up by band</div>
+    <table class="btable"><thead><tr><th>Band</th><th class="r">Best set</th><th class="r">Set on</th><th class="r">Last used</th></tr></thead><tbody>${lvlRows}</tbody></table>
+    <div class="log-meta" style="padding:8px 14px 12px">Read from each set's notes: green or "heavy" = heavy, blue or "medium" = medium, pink = medium-light, pink plus white = its own row (a bit more assistance than pink alone), blue plus white = heavy, yellow, white or "light" = light. Green or black stacked with any other band is not counted (too much assistance); other stacks count as the heaviest band in the stack.${comboCount ? ' '+comboCount+' stacked-band muscle-up sets are left out.' : ''}${unknownCount ? ' '+unknownCount+' muscle-up sets have no band noted and are not ranked.' : ''}</div>
+  </div>`;
+
+  const dipNote = dipReps ? `<div class="log-meta" style="margin-top:6px">Most dip reps in a set: ${dipReps.reps} (${fmtDate(dipReps.date)}, '${dipReps.date.slice(2,4)}${Number(dipReps.weight)>0?', +'+dipReps.weight+' lb':', bodyweight'}).</div>` : '';
+  holder.innerHTML = cards +
+    `<div class="card"><div class="cat-header" style="margin:0 0 6px">Weighted pull-ups, top set each month</div>${miniChart(monthlyTop(wpu),'Added weight (lb)')}</div>
+     <div class="card"><div class="cat-header" style="margin:0 0 6px">Weighted dips, top set each month</div>${miniChart(monthlyTop(dips),'Added weight (lb)')}${dipNote}</div>` + muTable;
+}
+
+function renderEntries(){
+  const holder = document.getElementById('entriesList');
+  const sorted = data.map((e,i)=>({...e,_i:i})).sort((a,b)=> b.date.localeCompare(a.date));
+  if(sorted.length===0){ holder.innerHTML='<div class="empty">No entries yet.</div>'; return; }
+  holder.innerHTML = sorted.slice(0,60).map(e=>`
+    <div class="log-item">
+      <div>
+        <div>${e.exercise} <span class="pill">${e.setType}</span></div>
+        <div class="log-meta">${fmtDate(e.date)} · ${e.sets}x${e.reps}${e.weight?' @'+e.weight+'lb':''}${e.notes?' · '+e.notes:''}</div>
+      </div>
+      <button class="danger" data-del="${e._i}">✕</button>
+    </div>`).join('');
+  holder.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const idx = Number(btn.getAttribute('data-del'));
+      saveData(data.filter((_, i) => i !== idx));
+    });
+  });
+}
+
+function renderAll(){
+  renderExerciseOptions();
+  drawChart();
+  renderBest();
+  renderCali();
+  renderEntries();
+  renderBw();
+  renderExerciseChooser();
+  drawVolume();
+  drawSummary();
+}
+
+document.getElementById('bwAddBtn').addEventListener('click', ()=>{
+  const month=document.getElementById('bw_month').value;
+  const weight=Number(document.getElementById('bw_weight').value);
+  if(!month||!weight){ showStorageNotice('Enter a month and a bodyweight.'); return; }
+  const next={sex:bw.sex, weights:bw.weights.filter(w=>w.month!==month).concat([{month,weight}])};
+  if(saveBw(next)){
+    document.getElementById('bw_weight').value='';
+    const n=document.getElementById('storageNotice'); if(n) n.style.display='none';
+  }
+});
+document.getElementById('bw_sex').addEventListener('change', e=>{
+  saveBw({sex:e.target.value, weights:bw.weights.slice()});
+});
+document.getElementById('bw_month').value = localISO(new Date()).slice(0,7);
+document.getElementById('f_exsel').addEventListener('change', e=>{
+  const box = document.getElementById('f_exercise');
+  box.style.display = e.target.value==='__new__' ? 'block' : 'none';
+  if(e.target.value==='__new__') box.focus();
+});
+document.getElementById('sumDate').addEventListener('change', drawSummary);
+document.getElementById('sumShare').addEventListener('click', shareSummary);
+document.getElementById('volRange').addEventListener('change', drawVolume);
+document.getElementById('volWarm').addEventListener('change', drawVolume);
+document.getElementById('exerciseSelect').addEventListener('change', drawChart);
+document.getElementById('metricSelect').addEventListener('change', drawChart);
+document.getElementById('scoreSelect').addEventListener('change', drawChart);
+
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  const date = document.getElementById('f_date').value || localISO(new Date());
+  const entry = {
+    date,
+    day: document.getElementById('f_day').value,
+    exercise: (()=>{
+      const v = document.getElementById('f_exsel').value;
+      return canonicalExercise(v==='__new__' ? document.getElementById('f_exercise').value : v);
+    })(),
+    setType: document.getElementById('f_settype').value,
+    sets: Number(document.getElementById('f_sets').value)||0,
+    reps: Number(document.getElementById('f_reps').value)||0,
+    weight: Number(document.getElementById('f_weight').value)||0,
+    notes: document.getElementById('f_notes').value
+  };
+  if(!entry.exercise){ showStorageNotice('Choose an exercise, or pick New exercise and type a name.'); return; }
+  if(saveData([...data, entry])){
+    document.getElementById('f_exercise').value='';
+    document.getElementById('f_exsel').value='';
+    document.getElementById('f_exercise').style.display='none';
+    document.getElementById('f_notes').value='';
+    const n = document.getElementById('storageNotice');
+    if(n) n.style.display = 'none';
+  }
+});
+
+function splitLine(line){
+  if(line.includes('\t')) return line.split('\t').map(s=>s.trim());
+  const result = []; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch = line[i];
+    if(ch === '"'){
+      if(inQ && line[i+1] === '"'){ cur+='"'; i++; }
+      else inQ = !inQ;
+    } else if(ch === ',' && !inQ){ result.push(cur); cur=''; }
+    else cur += ch;
+  }
+  result.push(cur);
+  return result.map(s=>s.trim());
+}
+
+function parseDateLoose(s){
+  s = s.trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if(m){
+    let [_,mo,da,yr] = m;
+    if(yr.length===2) yr = '20'+yr;
+    return `${yr}-${mo.padStart(2,'0')}-${da.padStart(2,'0')}`;
+  }
+  const d = new Date(s);
+  if(!isNaN(d)) return localISO(d);
+  return s;
+}
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  const raw = document.getElementById('csvInput').value;
+  if(!raw.trim()) return;
+  const lines = raw.split('\n').map(l=>l.trim()).filter(Boolean);
+  let added = 0, skipped = 0;
+  const next = data.slice();
+  lines.forEach(line=>{
+    const cells = splitLine(line);
+    if(cells.length<7){ skipped++; return; }
+    const [dateRaw, day, exercise, setType, sets, reps, weight] = cells;
+    if(/date/i.test(dateRaw) || !exercise){ skipped++; return; }
+    next.push({
+      date: parseDateLoose(dateRaw),
+      day: (day||'').trim(),
+      exercise: canonicalExercise(exercise),
+      setType: (setType||'Work Set').trim(),
+      sets: Number(sets)||0,
+      reps: Number(reps)||0,
+      weight: Number(weight)||0,
+      notes: (cells[8]||'').trim()
+    });
+    added++;
+  });
+  if(!saveData(next)){
+    document.getElementById('importStatus').textContent = 'Import not saved (see the notice at the top of the page).';
+    return;
+  }
+  document.getElementById('csvInput').value='';
+  document.getElementById('importStatus').textContent = `Imported ${added} row(s)` + (skipped ? `, skipped ${skipped} (blank/header/malformed).` : '.');
+});
+
+document.getElementById('fileInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('csvInput').value = reader.result;
+    document.getElementById('importBtn').click();
+    document.getElementById('fileInput').value = '';
+  };
+  reader.readAsText(file);
+});
+
+document.querySelectorAll('nav .tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav .tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabsec').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('f_date').value = localISO(new Date());
+function downloadBlob(name, text, type){
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+function backupMsg(t){ document.getElementById('backupStatus').textContent = t; }
+document.getElementById('expJsonBtn').addEventListener('click', ()=>{
+  downloadBlob('gym-progress-backup-'+localISO(new Date())+'.json', JSON.stringify({app:'gym-progress', version:1, entries:data, bodyweight:bw}, null, 1), 'application/json');
+  backupMsg('Backup downloaded ('+data.length+' sets).');
+});
+document.getElementById('expCsvBtn').addEventListener('click', ()=>{
+  const q = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows = [['Date','Workout Day','Exercise','Set Type','Sets','Reps','Weight','Volume','Notes']];
+  data.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,e.day||'',e.exercise,e.setType,e.sets,e.reps,e.weight,(Number(e.sets)||0)*(Number(e.reps)||0)*(Number(e.weight)||0),e.notes||'']));
+  downloadBlob('gym-progress-'+localISO(new Date())+'.csv', rows.map(r=>r.map(q).join(',')).join('\n'), 'text/csv');
+  backupMsg('Spreadsheet downloaded.');
+});
+document.getElementById('impJsonBtn').addEventListener('click', ()=>document.getElementById('impJsonFile').click());
+document.getElementById('impJsonFile').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const j = JSON.parse(r.result);
+      if(!j || !Array.isArray(j.entries)) throw new Error('not a backup');
+      if(!confirm('Replace everything in this browser with the backup ('+j.entries.length+' sets)?')) return;
+      const okBw = !j.bodyweight || saveBw({sex:j.bodyweight.sex||'', weights:Array.isArray(j.bodyweight.weights)?j.bodyweight.weights:[]});
+      if(okBw && saveData(j.entries)) backupMsg('Restored '+j.entries.length+' sets.');
+    }catch(err){ backupMsg('That file is not a Gym Progress backup.'); }
+    document.getElementById('impJsonFile').value = '';
+  };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  if(!confirm('Delete every workout and bodyweight saved in this browser? Export a backup first if you want to keep them.')) return;
+  saveBw({sex:'', weights:[]}); saveData([]); backupMsg('All data deleted.');
+});
+
+// Sample data: about 17 weeks of made-up training so the charts have something to show.
+function sampleData(){
+  const rows = [], today = new Date(), start = new Date(today);
+  start.setDate(start.getDate()-118);
+  const R5 = x => Math.round(x/5)*5;
+  for(let d=new Date(start); d<=today; d.setDate(d.getDate()+1)){
+    const dow = d.getDay(), wk = Math.floor((d-start)/604800000), date = localISO(d);
+    const add = (day,ex,st,sets,reps,w,notes)=>rows.push({date,day,exercise:ex,setType:st,sets,reps,weight:w,notes:notes||''});
+    if(dow===1){
+      const w = 135+wk*5, day='Lower Body - Squat Focused';
+      add(day,'Back Squat','Warm-up',2,5,R5(w*0.6)); add(day,'Back Squat','Work Set',3,5,w);
+      add(day,'RDL','Work Set',3,8,95+wk*5); add(day,'Hip Thrusts','Work Set',3,10,135+wk*5);
+    } else if(dow===3){
+      const w = 95+Math.floor(wk*2.5/5)*5, day='Bench + Pulling Strength';
+      add(day,'Bench Press','Warm-up',2,5,R5(w*0.6)); add(day,'Bench Press','Work Set',3,5,w);
+      add(day,'Weighted Pull-Ups','Work Set',3,5,5+Math.floor(wk/2)*5);
+      add(day,'Weighted Dips','Work Set',3,6,5+Math.floor(wk/2)*5);
+    } else if(dow===5){
+      const w = 155+wk*5, day='Lower Body - Deadlift Focused';
+      add(day,'Deadlift','Warm-up',2,5,R5(w*0.6)); add(day,'Deadlift','Work Set',3,3,w);
+      add(day,'Front Squat','Work Set',3,5,85+Math.floor(wk/2)*5);
+    } else if(dow===6){
+      const day='Muscle-Up Technique';
+      const band = wk<6 ? 'heavy band' : wk<12 ? 'medium band' : 'pink band';
+      add(day,'Banded Muscle-Ups','Work Set',3,1+Math.floor((wk%6)/2),0,band);
+      add(day,'Pull-Ups','Work Set',3,6+Math.floor(wk/3),0,'');
+    }
+  }
+  return rows;
+}
+document.getElementById('sampleBtn').addEventListener('click', ()=>{
+  if(data.length && !confirm('Add sample data on top of your '+data.length+' sets? You can delete everything afterwards, but it will also delete your own sets.')) return;
+  const ym = d => localISO(d).slice(0,7), now = new Date(), months = [];
+  for(let i=4;i>=0;i--){ const m=new Date(now.getFullYear(), now.getMonth()-i, 1); months.push({month:ym(m), weight:152-i}); }
+  const okBw = bw.weights.length ? true : saveBw({sex:bw.sex, weights:months});
+  if(okBw && saveData([...data, ...sampleData()])) backupMsg('Sample data loaded. Use Delete all data to clear it.');
+});
+
+initStorage();
+</script>
+</body>
+</html>
+
+</body></html>
