@@ -117,7 +117,7 @@ nav button.tab.active{color:var(--accent);}
       <div class="row">
         <div style="font-weight:700;flex:2;min-width:140px">Total volume per workout</div>
         <select id="volRange"><option value="20">Last 20</option><option value="40">Last 40</option><option value="0">All</option></select>
-        <label class="log-meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="volWarm"> incl. warm-ups</label>
+        
       </div>
       <div id="volHolder" style="margin-top:8px"></div>
     </div>
@@ -156,9 +156,6 @@ nav button.tab.active{color:var(--accent);}
         <div class="field" style="flex:2"><label>Exercise</label>
           <select id="f_exsel"></select>
           <input type="text" id="f_exercise" placeholder="Name the new exercise" style="display:none;margin-top:6px">
-        </div>
-        <div class="field"><label>Set Type</label>
-          <select id="f_settype"><option>Work Set</option><option>Warm-up</option></select>
         </div>
       </div>
       <div class="row" style="margin-top:8px">
@@ -210,8 +207,8 @@ nav button.tab.active{color:var(--accent);}
       <div class="row" style="margin-top:8px">
         <input type="file" id="fileInput" accept=".csv,.tsv,.txt">
       </div>
-      <div class="log-meta" style="margin-top:8px">Or paste rows (Date, Workout Day, Exercise, Set Type, Sets, Reps, Weight, [Volume], Notes) — tab or comma separated, header row optional.</div>
-      <textarea id="csvInput" style="margin-top:8px" placeholder="9/8/2026	Bench + Pulling Strength	Bench Press	Work Set	2	3	135		"></textarea>
+      <div class="log-meta" style="margin-top:8px">Or paste rows (Date, Workout Day, Exercise, Sets, Reps, Weight, [Volume], Notes) — tab or comma separated, header row optional.</div>
+      <textarea id="csvInput" style="margin-top:8px" placeholder="9/8/2026	Bench + Pulling Strength	Bench Press	2	3	135"></textarea>
       <div class="row" style="margin-top:8px">
         <button class="secondary" id="importBtn">Import Rows</button>
       </div>
@@ -248,11 +245,7 @@ function showStorageNotice(msg){
   if(el){ el.textContent = msg; el.style.display = 'block'; }
 }
 
-function normSetType(v){
-  const t = String(v||'').trim().toLowerCase();
-  if(!t) return 'Work Set';
-  return /warm|\bwu\b/.test(t) ? 'Warm-up' : 'Work Set';
-}
+function normSetType(v){ return 'Work Set'; }  // set type no longer matters: every set counts
 function loadLS(key){
   try{ const t = localStorage.getItem(key); return t ? JSON.parse(t) : null; }catch(e){ return null; }
 }
@@ -263,8 +256,8 @@ function writeLS(key, val){
 function initStorage(){
   const d = loadLS(LS_DATA);
   data = (d && Array.isArray(d.entries)) ? d.entries : [];
-  // Repair rows whose set type was typed by hand (for example "working set" or "Warm up").
-  const fixed = data.map(e => (e.setType==='Work Set' || e.setType==='Warm-up') ? e : {...e, setType: normSetType(e.setType)});
+  // Older rows may carry a set type; every set counts the same now.
+  const fixed = data.map(e => e.setType==='Work Set' ? e : {...e, setType:'Work Set'});
   if(fixed.some((e,i)=>e!==data[i])){ data = fixed; writeLS(LS_DATA, {entries: data}); }
   const b = loadLS(LS_BW);
   bw = b ? {sex: b.sex || '', weights: Array.isArray(b.weights) ? b.weights : []} : {sex:'', weights:[]};
@@ -559,7 +552,7 @@ function volumeByDay(incWarm){
 
 function drawVolume(){
   const holder = document.getElementById('volHolder');
-  const incWarm = document.getElementById('volWarm').checked;
+  const incWarm = false;
   const n = Number(document.getElementById('volRange').value);
   const byDay = volumeByDay(incWarm);
   let days = Object.keys(byDay).filter(d=>byDay[d]>0).sort();
@@ -653,7 +646,7 @@ function drawSummary(){
     <div style="font-weight:700;font-size:18px">${fmtDate(sm.date)}${sm.label?' · '+sm.label:''}</div>
     <div class="row" style="margin:12px 0;gap:16px">
       <div><div style="font-size:26px;font-weight:800">${fmtNum(sm.volume)}</div><div class="log-meta">lb total volume</div></div>
-      <div><div style="font-size:26px;font-weight:800">${sm.totalSets}</div><div class="log-meta">work sets</div></div>
+      <div><div style="font-size:26px;font-weight:800">${sm.totalSets}</div><div class="log-meta">sets</div></div>
       <div><div style="font-size:26px;font-weight:800">${sm.exercises}</div><div class="log-meta">exercises</div></div>
     </div>
     ${vsAvg!==null ? `<div class="log-meta">${vsAvg>=0?'+':''}${vsAvg}% vs your previous 10 workouts' average</div>`:''}
@@ -677,7 +670,7 @@ function shareSummary(){
   const F='-apple-system, Helvetica, Arial, sans-serif';
   g.fillStyle='#9aa1a9'; g.font='600 34px '+F; g.fillText('WORKOUT SUMMARY', 80, 120);
   g.fillStyle='#f1f2f4'; g.font='800 64px '+F; g.fillText(fmtDate(sm.date)+(sm.label?' · '+sm.label:''), 80, 205, W-160);
-  const stats=[[fmtNum(sm.volume),'lb total volume'],[String(sm.totalSets),'work sets'],[String(sm.exercises),'exercises']];
+  const stats=[[fmtNum(sm.volume),'lb total volume'],[String(sm.totalSets),'sets'],[String(sm.exercises),'exercises']];
   stats.forEach((st,i)=>{
     g.fillStyle='#5b8def'; g.font='800 96px '+F; g.fillText(st[0], 80+i*330, 360);
     g.fillStyle='#9aa1a9'; g.font='500 32px '+F; g.fillText(st[1], 80+i*330, 410);
@@ -725,14 +718,14 @@ function showDayDetail(date){
   panel.innerHTML = `
     <div style="margin-bottom:10px">
       <div style="font-weight:700;font-size:16px">${fmtDate(date)}${dayLabel ? ' · '+dayLabel : ''}</div>
-      <div class="log-meta">Total volume: ${fmtNum(volumeByDay(false)[date]||0)} lb (work sets)${volumeByDay(true)[date] !== volumeByDay(false)[date] ? ' · '+fmtNum(volumeByDay(true)[date]||0)+' lb with warm-ups' : ''}</div>
+      <div class="log-meta">Total volume: ${fmtNum(volumeByDay(false)[date]||0)} lb${volumeByDay(true)[date] !== volumeByDay(false)[date] ? ' · '+fmtNum(volumeByDay(true)[date]||0)+' lb with warm-ups' : ''}</div>
     </div>
     ${Object.keys(grouped).map(ex=>`
       <div style="margin-bottom:10px">
         <div class="best-name" style="margin-bottom:4px">${ex}</div>
         ${grouped[ex].map(r=>`
           <div class="log-meta" style="padding:2px 0">
-            <span class="pill">${r.setType}</span> ${r.sets}x${r.reps}${r.weight?' @'+r.weight+'lb':''}${r.notes?' · '+r.notes:''}
+            ${r.sets}x${r.reps}${r.weight?' @'+r.weight+'lb':''}${r.notes?' · '+r.notes:''}
           </div>`).join('')}
       </div>`).join('')}
   `;
@@ -918,7 +911,7 @@ function renderEntries(){
   holder.innerHTML = sorted.slice(0,60).map(e=>`
     <div class="log-item">
       <div>
-        <div>${e.exercise} <span class="pill">${e.setType}</span></div>
+        <div>${e.exercise}</div>
         <div class="log-meta">${fmtDate(e.date)} · ${e.sets}x${e.reps}${e.weight?' @'+e.weight+'lb':''}${e.notes?' · '+e.notes:''}</div>
       </div>
       <button class="danger" data-del="${e._i}">✕</button>
@@ -965,7 +958,6 @@ document.getElementById('f_exsel').addEventListener('change', e=>{
 document.getElementById('sumDate').addEventListener('change', drawSummary);
 document.getElementById('sumShare').addEventListener('click', shareSummary);
 document.getElementById('volRange').addEventListener('change', drawVolume);
-document.getElementById('volWarm').addEventListener('change', drawVolume);
 document.getElementById('exerciseSelect').addEventListener('change', drawChart);
 document.getElementById('metricSelect').addEventListener('change', drawChart);
 document.getElementById('scoreSelect').addEventListener('change', drawChart);
@@ -979,7 +971,7 @@ document.getElementById('addBtn').addEventListener('click', ()=>{
       const v = document.getElementById('f_exsel').value;
       return canonicalExercise(v==='__new__' ? document.getElementById('f_exercise').value : v);
     })(),
-    setType: document.getElementById('f_settype').value,
+    setType: 'Work Set',
     sets: Number(document.getElementById('f_sets').value)||0,
     reps: Number(document.getElementById('f_reps').value)||0,
     weight: Number(document.getElementById('f_weight').value)||0,
@@ -1032,6 +1024,7 @@ document.getElementById('importBtn').addEventListener('click', ()=>{
   const next = data.slice();
   lines.forEach(line=>{
     const cells = splitLine(line);
+    if(cells.length>3 && /^\d+(\.\d+)?$/.test(cells[3])) cells.splice(3,0,'Work Set');   // the Set Type column is optional
     if(cells.length<7){ skipped++; return; }
     const [dateRaw, day, exercise, setType, sets, reps, weight] = cells;
     if(/date/i.test(dateRaw) || !exercise){ skipped++; return; }
@@ -1091,8 +1084,8 @@ document.getElementById('expJsonBtn').addEventListener('click', ()=>{
 });
 document.getElementById('expCsvBtn').addEventListener('click', ()=>{
   const q = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows = [['Date','Workout Day','Exercise','Set Type','Sets','Reps','Weight','Volume','Notes']];
-  data.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,e.day||'',e.exercise,e.setType,e.sets,e.reps,e.weight,(Number(e.sets)||0)*(Number(e.reps)||0)*(Number(e.weight)||0),e.notes||'']));
+  const rows = [['Date','Workout Day','Exercise','Sets','Reps','Weight','Volume','Notes']];
+  data.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,e.day||'',e.exercise,e.sets,e.reps,e.weight,(Number(e.sets)||0)*(Number(e.reps)||0)*(Number(e.weight)||0),e.notes||'']));
   downloadBlob('gym-progress-'+localISO(new Date())+'.csv', rows.map(r=>r.map(q).join(',')).join('\n'), 'text/csv');
   backupMsg('Spreadsheet downloaded.');
 });
@@ -1106,7 +1099,7 @@ document.getElementById('impJsonFile').addEventListener('change', e=>{
       if(!j || !Array.isArray(j.entries)) throw new Error('not a backup');
       if(!confirm('Replace everything in this browser with the backup ('+j.entries.length+' sets)?')) return;
       const okBw = !j.bodyweight || saveBw({sex:j.bodyweight.sex||'', weights:Array.isArray(j.bodyweight.weights)?j.bodyweight.weights:[]});
-      if(okBw && saveData(j.entries)) backupMsg('Restored '+j.entries.length+' sets.');
+      if(okBw && saveData(j.entries.map(e=>({...e, setType:'Work Set'})))) backupMsg('Restored '+j.entries.length+' sets.');
     }catch(err){ backupMsg('That file is not a Gym Progress backup.'); }
     document.getElementById('impJsonFile').value = '';
   };
@@ -1124,7 +1117,7 @@ function sampleData(){
   const R5 = x => Math.round(x/5)*5;
   for(let d=new Date(start); d<=today; d.setDate(d.getDate()+1)){
     const dow = d.getDay(), wk = Math.floor((d-start)/604800000), date = localISO(d);
-    const add = (day,ex,st,sets,reps,w,notes)=>rows.push({date,day,exercise:ex,setType:st,sets,reps,weight:w,notes:notes||''});
+    const add = (day,ex,st,sets,reps,w,notes)=>rows.push({date,day,exercise:ex,setType:'Work Set',sets,reps,weight:w,notes:notes||''});
     if(dow===1){
       const w = 135+wk*5, day='Lower Body - Squat Focused';
       add(day,'Back Squat','Warm-up',2,5,R5(w*0.6)); add(day,'Back Squat','Work Set',3,5,w);

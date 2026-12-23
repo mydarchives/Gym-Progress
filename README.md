@@ -26,9 +26,9 @@ To host your own copy, enable GitHub Pages on this repository (Settings, Pages, 
 
 Paste or upload rows with these columns, tab or comma separated, header row optional:
 
-`Date, Workout Day, Exercise, Set Type, Sets, Reps, Weight, [Volume], Notes`
+`Date, Workout Day, Exercise, Sets, Reps, Weight, [Volume], Notes`
 
-Set Type is `Work Set` or `Warm-up`. Bodyweight movements use a weight of 0.
+Every set counts the same, so there is no set type to enter. Bodyweight movements use a weight of 0. If your spreadsheet still has a Set Type column between Exercise and Sets, it is accepted and ignored.
 
 ## Band notes (muscle-ups)
 
