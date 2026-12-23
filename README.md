@@ -8,7 +8,7 @@ A phone-friendly strength and calisthenics tracker in a single HTML file. Log se
 
 - **Progress**: your best for any lift, a barbell loaded with the plates for it, and a chart drawn as a climb with a flag on your best. Includes combined squat, bench and deadlift DOTS, volume per workout, and a map of the muscles you trained.
 - **Summary**: a recap of any workout with new bests, muscles worked and your streak, plus an image to share.
-- **Best lifts**: tap a muscle on the body to see your best sets for it, or search any exercise.
+- **Best lifts**: tap a muscle on the body to see your best sets for it, or search any exercise. Filter everything by year.
 - **Cali**: weighted pull-ups and dips, most reps in one set, and muscle-ups ranked by band.
 - **Log**: recent exercises first, filled in from your last session, with plus and minus buttons and undo.
 - **Settings**: dark or light look, bodyweight, backup and restore, and spreadsheet import (CSV or pasted rows).

@@ -140,6 +140,7 @@ dialog::backdrop{background:var(--scrim)}
 .pickbody .body{max-width:290px}
 .pickbody .mus{fill:rgb(var(--heat),.3);transition:fill .15s}.pickbody .mus.off{fill:var(--mus)}.pickbody .mus.sel{fill:rgb(var(--heat));stroke:var(--text);stroke-width:1}
 #partChips{margin-top:14px}#partChips .chip{background:var(--bg)}#partChips .chip[aria-pressed="true"]{background:var(--squat)}
+#yearChips .chip[aria-pressed="true"]{color:var(--ongold);background:var(--goldfill)}
 .lift{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--border)}
 .lift:last-child{border-bottom:0}.lift>:first-child{min-width:0}.lift .r{text-align:right;flex:none}
 .mlegend{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0}
@@ -246,7 +247,7 @@ dialog::backdrop{background:var(--scrim)}
     </div>
   </section>
 
-  <section id="tab-best" class="tabsec"><div id="bestList"></div>
+  <section id="tab-best" class="tabsec"><div class="chips" id="yearChips" role="group" aria-label="Year" style="margin-bottom:20px"></div><div id="bestList"></div>
     <div style="position:relative;margin-bottom:12px"><svg class="i sub" style="position:absolute;left:16px;top:16px;pointer-events:none"><use href="#i-find"/></svg><input type="search" id="bestSearch" placeholder="Search any exercise" aria-label="Search your best lifts" autocomplete="off" style="padding-left:46px;min-height:52px;border-radius:16px;background:var(--card)"></div>
     <div class="card" id="bestHits" hidden></div>
     <div class="two" id="bestParts">
@@ -365,8 +366,8 @@ function initStorage(){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
   const d = loadLS(LS_DATA);
   data = (d && Array.isArray(d.entries)) ? d.entries : [];
-  // Older rows may carry a set type; every set counts the same now.
-  const fixed = data.map(e => e.setType==='Work Set' ? e : {...e, setType:'Work Set'});
+  // Bring older rows up to date: one name per lift, no set types.
+  const fixed = data.map(tidyRow);
   if(fixed.some((e,i)=>e!==data[i])){ data = fixed; writeLS(LS_DATA, {entries: data}); }
   const b = loadLS(LS_BW);
   bw = b ? {sex: b.sex || '', weights: Array.isArray(b.weights) ? b.weights : []} : {sex:'', weights:[]};
@@ -374,6 +375,7 @@ function initStorage(){
 }
 // Returns true if the change was saved in this browser.
 function saveData(next){
+  next = next.map(tidyRow);
   if(!writeLS(LS_DATA, {entries: next})) return false;
   data = next;
   renderAll();
@@ -447,7 +449,22 @@ function categoryLabel(key){
 }
 
 
-const EXERCISE_ALIASES = {"backsquat":"Back Squat","squat":"Back Squat","squats":"Back Squat","frontsquat":"Front Squat","frontsquats":"Front Squat","frontbbsquat":"Front Squat","benchpress":"Bench Press","bench":"Bench Press","barbellbench":"Bench Press","pausedbenchpress":"Paused Bench Press","benchpresspaused":"Paused Bench Press","dbbenchpress":"DB Bench Press","dbbench":"DB Bench Press","dbsquat":"DB Squat","dbsquats":"DB Squat","dbdeadlift":"DB Deadlift","dbdeadlifts":"DB Deadlift","dbshoulderpress":"DB Shoulder Press","dumbbellshoulderpress":"DB Shoulder Press","deadlift":"Deadlift","deadlifts":"Deadlift","dl":"Deadlift","conventionaldeadlift":"Conventional Deadlift","conventionaldeadlifts":"Conventional Deadlift","cdl":"Conventional Deadlift","sumodeadlift":"Sumo Deadlift","sumo":"Sumo Deadlift","sumodl":"Sumo Deadlift","sumodeadlifts":"Sumo Deadlift","sumodeads":"Sumo Deadlift","rdl":"RDL","rdls":"RDL","romaniandeadlift":"RDL","rdl2x3":"RDL","pullups":"Pull-Ups","pullsup":"Pull-Ups","bwpullups":"Pull-Ups","pullupsnowriststraps":"Pull-Ups","weightedpullups":"Weighted Pull-Ups","weightedpullup":"Weighted Pull-Ups","chesttobarpullups":"Chest-to-Bar Pull-Ups","chesttobar":"Chest-to-Bar Pull-Ups","bartochestpullups":"Chest-to-Bar Pull-Ups","chinups":"Chin-Ups","ladderpullups":"Ladder Pull-Ups","muscleups":"Muscle-Ups","bandedmuscleups":"Banded Muscle-Ups","bandedmu":"Banded Muscle-Ups","bandedmuscleup":"Banded Muscle-Ups","bandedmuscleupprogressions":"Banded Muscle-Ups","bandedlsitmuscleups":"Banded L-Sit Muscle-Ups","bandedlsitmuscleupsheavyband":"Banded L-Sit Muscle-Ups","dips":"Dips","parallelbardip":"Dips","parallelbardips":"Dips","pushups":"Push-Ups","trianglepushups":"Triangle Push-Ups","cablerows":"Cable Rows","latpulldown":"Lat Pulldown","latpulldowns":"Lat Pulldown","singlearmlatpulldown":"Single Arm Lat Pulldown","singlearmpulldown":"Single Arm Lat Pulldown","singlearmlatpulldowns":"Single Arm Lat Pulldown","bulgariansplitsquats":"Bulgarian Split Squats","bss":"Bulgarian Split Squats","barbelloverheadpress":"Barbell Overhead Press","barohpress":"Barbell Overhead Press","legcurls":"Leg Curls","hamstringcurls":"Leg Curls","bartricepspushdown":"Bar Triceps Pushdown","barpushdown":"Bar Triceps Pushdown","bartripushdown":"Bar Triceps Pushdown","hanginglegraises":"Hanging Leg Raises","corehanginglegraises":"Hanging Leg Raises","legraises":"Leg Raises","corelegraises":"Leg Raises","toestobar":"Toes-to-Bar","coretoestobar":"Toes-to-Bar","lateralraises":"Lateral Raises","backextensions":"Back Extensions","stepups":"Step-Ups"};
+const EXERCISE_ALIASES = {"backsquat":"Back Squat","squat":"Back Squat","squats":"Back Squat","frontsquat":"Front Squat","frontsquats":"Front Squat","frontbbsquat":"Front Squat","benchpress":"Bench Press","bench":"Bench Press","barbellbench":"Bench Press","pausedbenchpress":"Paused Bench Press","benchpresspaused":"Paused Bench Press","dbbenchpress":"DB Bench Press","dbbench":"DB Bench Press","dbsquat":"DB Squat","dbsquats":"DB Squat","dbdeadlift":"DB Deadlift","dbdeadlifts":"DB Deadlift","dbshoulderpress":"DB Shoulder Press","dumbbellshoulderpress":"DB Shoulder Press","deadlift":"Deadlift","deadlifts":"Deadlift","dl":"Deadlift","conventionaldeadlift":"Conventional Deadlift","conventionaldeadlifts":"Conventional Deadlift","cdl":"Conventional Deadlift","sumodeadlift":"Sumo Deadlift","sumo":"Sumo Deadlift","sumodl":"Sumo Deadlift","sumodeadlifts":"Sumo Deadlift","sumodeads":"Sumo Deadlift","rdl":"RDL","rdls":"RDL","romaniandeadlift":"RDL","rdl2x3":"RDL","pullups":"Pull-Ups","pullsup":"Pull-Ups","bwpullups":"Pull-Ups","pullupsnowriststraps":"Pull-Ups","weightedpullups":"Weighted Pull-Ups","weightedpullup":"Weighted Pull-Ups","chesttobarpullups":"Chest-to-Bar Pull-Ups","chesttobar":"Chest-to-Bar Pull-Ups","bartochestpullups":"Chest-to-Bar Pull-Ups","chinups":"Chin-Ups","ladderpullups":"Ladder Pull-Ups","muscleups":"Muscle-Ups","bandedmuscleups":"Banded Muscle-Ups","bandedmu":"Banded Muscle-Ups","bandedmuscleup":"Banded Muscle-Ups","bandedmuscleupprogressions":"Banded Muscle-Ups","bandedlsitmuscleups":"Banded L-Sit Muscle-Ups","bandedlsitmuscleupsheavyband":"Banded L-Sit Muscle-Ups","dips":"Dips","parallelbardip":"Dips","parallelbardips":"Dips","pushups":"Push-Ups","trianglepushups":"Triangle Push-Ups","cablerows":"Cable Rows","latpulldown":"Lat Pulldown","latpulldowns":"Lat Pulldown","singlearmlatpulldown":"Single Arm Lat Pulldown","singlearmpulldown":"Single Arm Lat Pulldown","singlearmlatpulldowns":"Single Arm Lat Pulldown","bulgariansplitsquats":"Bulgarian Split Squats","bss":"Bulgarian Split Squats","barbelloverheadpress":"Barbell Overhead Press","barohpress":"Barbell Overhead Press","legcurls":"Leg Curls","hamstringcurls":"Leg Curls","bartricepspushdown":"Bar Triceps Pushdown","barpushdown":"Bar Triceps Pushdown","bartripushdown":"Bar Triceps Pushdown","hanginglegraises":"Hanging Leg Raises","corehanginglegraises":"Hanging Leg Raises","legraises":"Leg Raises","corelegraises":"Leg Raises","toestobar":"Toes-to-Bar","coretoestobar":"Toes-to-Bar","lateralraises":"Lateral Raises","backextensions":"Back Extensions","stepups":"Step-Ups","optionalbulgariansplitsquats":"Bulgarian Split Squats","bulgariansplitsquat":"Bulgarian Split Squats","gobletsquats":"DB Squat","gobletsquat":"DB Squat","goblet":"DB Squat","dbbacksquat":"DB Squat","dumbbellsquat":"DB Squat","dbchestpress":"DB Bench Press","dumbbellchestpress":"DB Bench Press","dumbbellbenchpress":"DB Bench Press","weightedchinups":"Weighted Chin-Ups","singlearmrow":"Single Arm Row","singlearmrows":"Single Arm Row","seatedsinglearmrows":"Single Arm Row","cableexercisescablerows":"Cable Rows","singlearmpushdown":"Single Arm Triceps Pushdown","barpushdownsinglearm":"Single Arm Triceps Pushdown","shoulderexternalrotation":"Shoulder External Rotation","shoulderrotation":"Shoulder External Rotation","coreexercises":"Core","corelsitpullups":"L-Sit Pull-Ups","lsitpullups":"L-Sit Pull-Ups","corelsitshanginglegraises":"Core: L-Sits or Hanging Leg Raises","pullupspushups":"Pull-Ups and Push-Ups","pullupsandpushups":"Pull-Ups and Push-Ups","amrapbench":"Bench Press","stepupsandbss":"Bulgarian Split Squats","bulgariansplitsquatsstepups":"Bulgarian Split Squats","bssandsinglelegjumps":"Bulgarian Split Squats"};
+// Names that hold more than a spelling difference keep the original wording in the set's notes.
+const KEEP_NAME = /AMRAP|goblet|step ?ups|jumps|or weighted|progressions|seated/i;
+const LABEL_LIFT = {};
+// One name per lift, however it was typed. Weight decides plain or weighted; a noted band makes a muscle-up banded.
+function tidyRow(e){
+  const was = String(e.exercise||''), w = Number(e.weight)||0;
+  let ex = LABEL_LIFT[was] || EXERCISE_ALIASES[exKey(was)] || was;
+  if(/^muscle-up or weighted pull/i.test(ex)) ex = w>0 ? 'Weighted Pull-Ups' : 'Banded Muscle-Ups';
+  if(/^muscle-up(s| progressions)$/i.test(ex) && !w && bandLevel(e.notes)!=null) ex = 'Banded Muscle-Ups';
+  const m = ex.match(/^(Weighted )?(Pull-Ups|Chin-Ups|Dips)$/);
+  if(m) ex = (w>0 ? 'Weighted ' : '') + m[2];
+  if(ex===was && e.setType==='Work Set') return e;
+  const notes = ex!==was && KEEP_NAME.test(was) && !/logged as:/.test(e.notes||'') ? (e.notes ? e.notes+' ' : '')+'(logged as: '+was+')' : (e.notes||'');
+  return {...e, exercise:ex, notes, setType:'Work Set'};
+}
 function exKey(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g,''); }
 // Map a typed or imported name to the exercise you already track, if it's a known variant.
 function canonicalExercise(name){
@@ -523,6 +540,7 @@ function epley(w, r){ r = Number(r)||0; w = Number(w)||0; return (w>0 && r>0 && 
 function topLift(catKey){
   let best = null;
   data.forEach(e=>{
+    if(bestYear && !e.date.startsWith(bestYear)) return;
     if(e.setType!=='Work Set') return;
     if(categorize(e.exercise)!==catKey || isDumbbellEntry(e) || /front|rdl|romanian/i.test(e.exercise)) return;
     const w = Number(e.weight)||0;
@@ -1121,20 +1139,28 @@ function shareSummary(){
 /* ---- best lifts ---- */
 function renderBest(){
   const holder=$('bestList'), exercises=uniqueExercises();
+  $('yearChips').hidden=!exercises.length;
   if(!exercises.length){ holder.innerHTML='<div class="empty">No sets logged yet.</div>'; return; }
+  const years=[...new Set(data.map(e=>e.date.slice(0,4)))].sort().reverse();
+  if(bestYear && !years.includes(bestYear)) bestYear='';
+  const at=$('yearChips').scrollLeft;
+  $('yearChips').innerHTML=['',...years].map(y=>`<button class="chip" style="--k:var(--gold)" data-y="${y}" aria-pressed="${y===bestYear}">${y||'All time'}</button>`).join('');
+  $('yearChips').scrollLeft=at;
+  $('yearChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ bestYear=b.dataset.y; partAll=false; renderBest(); const n=$('yearChips').querySelector('[aria-pressed="true"]'); if(n) n.focus({preventScroll:true}); }));
   const big=[['squat','Squat'],['bench','Bench'],['deadlift','Deadlift']].map(([k,l])=>({k,l,e:topLift(k)}));
   const total=big.every(b=>b.e) ? big.reduce((a,b)=>a+Number(b.e.weight),0) : 0;
-  const bwNow=bodyweightFor(localISO(new Date())), dots=total && bw.sex && bwNow ? dotsScore(total,bwNow,bw.sex) : null;
-  const head=(total?`<div class="sub">Squat, bench and deadlift total</div><div class="big"><b>${fmtNum(total)}</b><span>lb</span></div><div class="small sub" style="margin-bottom:18px">${bwNow?`${(total/bwNow).toFixed(1)} times your ${bwNow} lb bodyweight`:''}${dots?` <span class="gold">· DOTS ${dots.toFixed(1)}</span>`:''}</div>`:'')
+  const today=localISO(new Date()), yEnd=bestYear+'-12-31', bwNow=bodyweightFor(bestYear && yEnd<today ? yEnd : today), dots=total && bw.sex && bwNow ? dotsScore(total,bwNow,bw.sex) : null;
+  const head=(total?`<div class="sub">Three-lift total${bestYear?' in '+bestYear:''}</div><div class="big"><b>${fmtNum(total)}</b><span>lb</span></div><div class="small sub" style="margin-bottom:18px">${bwNow?`${(total/bwNow).toFixed(1)} times ${bestYear && yEnd<today?'a':'your'} ${bwNow} lb bodyweight`:''}${dots?` <span class="gold">· DOTS ${dots.toFixed(1)}</span>`:''}</div>`:`<div class="sub" style="margin-bottom:14px">No three-lift total${bestYear?' for '+bestYear:''}: it needs a squat, bench and deadlift.</div>`)
     +`<div class="tiles">${big.map(b=>`<div class="tile fill" style="--t:${catVar(b.k)}"><span class="small sub">${b.l}</span><b>${b.e?b.e.weight:'–'}${b.e?' <small>lb</small>':''}</b>${b.e?`<div class="small sub">${b.e.sets} × ${b.e.reps}<br>${fmtDate(b.e.date)}${bwNow?`<br>${(b.e.weight/bwNow).toFixed(2)}× BW`:''}</div>`:''}</div>`).join('')}</div>
     <div class="small sub" style="margin:0 0 20px">Heaviest barbell sets. Dumbbell, front squat and RDL are left out.</div>`;
   holder.innerHTML=head;
   drawPart(); drawBestHits();
 }
 // Best set of every exercise: heaviest, or most reps when no weight was used.
+let bestYear='';
 function bestSets(){
   const o={};
-  data.forEach(r=>{ if(!r.exercise) return; const b=o[r.exercise]=o[r.exercise]||{ex:r.exercise,best:r,e1:0}, w=Number(r.weight)||0, bw_=Number(b.best.weight)||0;
+  data.filter(e=>!bestYear||e.date.startsWith(bestYear)).forEach(r=>{ if(!r.exercise) return; const b=o[r.exercise]=o[r.exercise]||{ex:r.exercise,best:r,e1:0}, w=Number(r.weight)||0, bw_=Number(b.best.weight)||0;
     if(w>bw_||(w===bw_&&Number(r.reps)>Number(b.best.reps))) b.best=r; b.e1=Math.max(b.e1,epley(r.weight,r.reps)); });
   return Object.values(o).sort((a,b)=>(Number(b.best.weight)||0)-(Number(a.best.weight)||0)||Number(b.best.reps)-Number(a.best.reps));
 }
@@ -1153,11 +1179,11 @@ function drawPart(){
   }
   let list=of(part,1); const helper=!list.length; if(helper) list=of(part,.5);
   const t=list[0], w=Number(t.best.weight)||0, name=MUSCLE_NAMES[part];
-  $('partHead').innerHTML=`<div class="sub">${helper?`Best lift that also works ${name.toLowerCase()}`:`Best set for ${name.toLowerCase()}`}</div><div class="big" style="margin:4px 0 6px"><b style="font-size:52px;color:var(--squat)">${w||t.best.reps}</b><span>${w?'lb':'reps'}</span></div><div>${esc(t.ex)}<span class="small sub"> · ${w?`${t.best.sets} × ${t.best.reps}, `:''}${fmtDate(t.best.date)}</span></div>`;
+  $('partHead').innerHTML=`<div class="sub">${helper?`Best lift that also works ${name.toLowerCase()}`:`Best set for ${name.toLowerCase()}`}${bestYear?' in '+bestYear:''}</div><div class="big" style="margin:4px 0 6px"><b style="font-size:52px;color:var(--squat)">${w||t.best.reps}</b><span>${w?'lb':'reps'}</span></div><div>${esc(t.ex)}<span class="small sub"> · ${w?`${t.best.sets} × ${t.best.reps}, `:''}${fmtDate(t.best.date)}</span></div>`;
   if(!$('partBody').firstChild){
     $('partBody').className='pickbody';
     $('partBody').innerHTML=`<svg class="body" viewBox="-70 0 280 322" aria-hidden="true">${bodySvg(FRONT,{},1,0)}${bodySvg(BACK,{},1,140)}</svg><div class="small sub" style="text-align:center">Tap a muscle</div>`;
-    $('partBody').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.m; if(!k) return; if(e.target.classList.contains('off')) toast(`Nothing logged for ${MUSCLE_NAMES[k].toLowerCase()} yet.`); else pickPart(k); });
+    $('partBody').addEventListener('click',e=>{ const k=e.target.dataset&&e.target.dataset.m; if(!k) return; if(e.target.classList.contains('off')) toast(`Nothing logged for ${MUSCLE_NAMES[k].toLowerCase()} ${bestYear?'in '+bestYear:'yet'}.`); else pickPart(k); });
   }
   $('partBody').querySelectorAll('.mus').forEach(p=>{ p.classList.toggle('sel',p.dataset.m===part); p.classList.toggle('off',!parts.includes(p.dataset.m)); });
   $('partChips').innerHTML=parts.map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===part}">${MUSCLE_NAMES[k]}</button>`).join('');
@@ -1172,7 +1198,7 @@ function drawBestHits(){
   box.hidden=!q; $('bestParts').hidden=!!q;
   if(!q) return;
   const alias=canonicalExercise(q), hits=bestSets().filter(it=>exKey(it.ex).includes(k)||it.ex===alias);
-  box.innerHTML=hits.length?hits.map(liftRow).join(''):'<div class="empty">No exercise matches that.</div>'; wireLifts(box);
+  box.innerHTML=hits.length?hits.map(liftRow).join(''):`<div class="empty">No exercise matches that${bestYear?' in '+bestYear+'. Try All time.':'.'}</div>`; wireLifts(box);
 }
 $('bestSearch').addEventListener('input',()=>{ drawBestHits(); if(!$('bestSearch').value.trim()) drawPart(); });
 
@@ -1240,7 +1266,8 @@ $('exPick').addEventListener('click',()=>openPicker('Choose an exercise',true,pi
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{ const [id,n]=b.dataset.step.split(','); $(id).value=Math.max(0,Math.round(((Number($(id).value)||0)+Number(n))*100)/100); }));
 $('addBtn').addEventListener('click',()=>{
   if(!logEx){ openPicker('Choose an exercise',true,pickLogEx); return; }
-  const entry={date:$('f_date').value||localISO(new Date()),day:$('f_day').value.trim(),exercise:logEx,setType:'Work Set',sets:Number($('f_sets').value)||0,reps:Number($('f_reps').value)||0,weight:Number($('f_weight').value)||0,notes:$('f_notes').value.trim()};
+  const entry=tidyRow({date:$('f_date').value||localISO(new Date()),day:$('f_day').value.trim(),exercise:logEx,setType:'Work Set',sets:Number($('f_sets').value)||0,reps:Number($('f_reps').value)||0,weight:Number($('f_weight').value)||0,notes:$('f_notes').value.trim()});
+  logEx=entry.exercise;
   if(!entry.sets||!entry.reps){ toast('Enter at least one set and one rep.'); return; }
   const before=data.filter(e=>e.exercise===logEx), top=k=>Math.max(...before.map(e=>Number(e[k])||0));
   const pr=before.length && entry.weight>0 && entry.weight>top('weight');
