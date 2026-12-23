@@ -248,6 +248,11 @@ function showStorageNotice(msg){
   if(el){ el.textContent = msg; el.style.display = 'block'; }
 }
 
+function normSetType(v){
+  const t = String(v||'').trim().toLowerCase();
+  if(!t) return 'Work Set';
+  return /warm|\bwu\b/.test(t) ? 'Warm-up' : 'Work Set';
+}
 function loadLS(key){
   try{ const t = localStorage.getItem(key); return t ? JSON.parse(t) : null; }catch(e){ return null; }
 }
@@ -258,6 +263,9 @@ function writeLS(key, val){
 function initStorage(){
   const d = loadLS(LS_DATA);
   data = (d && Array.isArray(d.entries)) ? d.entries : [];
+  // Repair rows whose set type was typed by hand (for example "working set" or "Warm up").
+  const fixed = data.map(e => (e.setType==='Work Set' || e.setType==='Warm-up') ? e : {...e, setType: normSetType(e.setType)});
+  if(fixed.some((e,i)=>e!==data[i])){ data = fixed; writeLS(LS_DATA, {entries: data}); }
   const b = loadLS(LS_BW);
   bw = b ? {sex: b.sex || '', weights: Array.isArray(b.weights) ? b.weights : []} : {sex:'', weights:[]};
   renderAll();
@@ -1031,7 +1039,7 @@ document.getElementById('importBtn').addEventListener('click', ()=>{
       date: parseDateLoose(dateRaw),
       day: (day||'').trim(),
       exercise: canonicalExercise(exercise),
-      setType: (setType||'Work Set').trim(),
+      setType: normSetType(setType),
       sets: Number(sets)||0,
       reps: Number(reps)||0,
       weight: Number(weight)||0,
