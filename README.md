@@ -2,23 +2,28 @@
 
 A phone-friendly strength and calisthenics tracker in a single HTML file. Log sets at the gym, then see your lifts, volume and progress on charts. There is no account, no server and nothing to install.
 
-![Dashboard](screenshots/dashboard.png)
+![Progress](screenshots/dashboard.png)
 
 ## What it does
 
-- **Dashboard**: top-weight and volume trends for any exercise, with combined squat, bench and deadlift lines. Optional bodyweight-adjusted scores (DOTS, Wilks, lift ÷ bodyweight).
-- **Summary**: a recap of any workout with new personal records, movement split and consistency, plus a shareable image.
-- **Best Lifts**: your heaviest sets and estimated 1RMs by movement.
-- **Cali**: weighted pull-up and dip trends, plus a banded muscle-up table that ranks each band by your best set.
-- **Log**: add sets, import from a spreadsheet (CSV or pasted rows), and back up or restore your data.
+- **Progress**: your best for any lift, a barbell loaded with the plates for it, and a chart drawn as a climb with a flag on your best. Includes combined squat, bench and deadlift DOTS, volume per workout, and a map of the muscles you trained.
+- **Summary**: a recap of any workout with new bests, muscles worked and your streak, plus an image to share.
+- **Best lifts**: tap a muscle on the body to see your best sets for it, or search any exercise.
+- **Cali**: weighted pull-ups and dips, most reps in one set, and muscle-ups ranked by band.
+- **Log**: recent exercises first, filled in from your last session, with plus and minus buttons and undo.
+- **Settings**: dark or light look, bodyweight, backup and restore, and spreadsheet import (CSV or pasted rows).
 
 ## Your data stays on your device
 
-Workouts are saved in your browser's local storage. Nothing is uploaded anywhere. That also means data does not sync between devices, so use **Export backup** in the Log tab to move to a new phone or computer, and every so often to keep a copy. Clearing your browser's site data deletes your workouts.
+Workouts are saved in your browser's local storage. Nothing is uploaded anywhere, and data does not sync between devices.
+
+- **Do not log in a private or incognito tab.** The browser erases everything when you close it.
+- On an iPhone, open the page in Safari and choose Share, then Add to Home Screen. Always log from that icon, because it keeps its own data, separate from the Safari tab.
+- Use **Download backup** in Settings every so often, and **Restore backup** to move to a new phone or computer. Clearing your browser's site data deletes your workouts.
 
 ## Use it
 
-Open the live page, or download `index.html` and open it in any browser. Tap **Load sample data** in the Log tab to explore with made-up training.
+Open the live page, or download `index.html` and open it in any browser. Tap **Load sample data** in Settings to explore with made-up training.
 
 To host your own copy, enable GitHub Pages on this repository (Settings, Pages, deploy from the `main` branch root).
 
